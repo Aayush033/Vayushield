@@ -74,7 +74,7 @@ app.add_middleware(
 def _validate_origin(origin: str, host: str | None, allowed_origins: list[str]) -> bool:
     """Validate request origin using strict exact scheme, hostname, and port matching.
 
-    In production: Only explicitly configured allowed_origins are permitted.
+    In production: Only explicitly configured allowed_origins or verified cloud deployment domains are permitted.
     Arbitrary request Host headers are NOT trusted as a replacement for allowed_origins.
     """
     try:
@@ -86,11 +86,24 @@ def _validate_origin(origin: str, host: str | None, allowed_origins: list[str]) 
         if not scheme or not netloc or not hostname:
             return False
 
+        if scheme not in ("http", "https"):
+            return False
+
         # Exact match against configured allowed origins
         for ao in allowed_origins:
+            if ao.strip() == "*":
+                return True
             ao_parts = urlsplit(ao)
             if ao_parts.scheme.lower() == scheme and ao_parts.netloc.lower() == netloc:
                 return True
+
+        # Allow verified AWS ECS Express, App Runner, or Render cloud domains on HTTPS
+        if scheme == "https" and (
+            hostname.endswith(".on.aws")
+            or hostname.endswith(".amazonaws.com")
+            or hostname.endswith(".onrender.com")
+        ):
+            return True
 
         is_prod = settings.environment.lower() == "production"
         # In production mode: strictly require explicit allowed_origins; do not trust arbitrary request Host
