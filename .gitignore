@@ -1,0 +1,96 @@
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+*.crt
+*service_account*.json
+credentials*.json
+
+# Databases & Local Storage
+*.db
+*.sqlite
+*.sqlite3
+data/
+vayushield.db
+
+# Cache & Testing & Quality Gates
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# IDEs & OS Files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Project Artifacts, Reports, Archives & Temp (Do Not Push)
+artifacts/
+*.zip
+*.sha256
+*.log
+tmp/
+scratch/
+docs/benchmarks/*.json
+
+# Additional Python Tooling
+.tox/
+.nox/
+.pytype/
+.pyre/
+pip-wheel-metadata/
+
+# Frontend Dependencies & Build Output
+node_modules/
+
+# Local Runtime Data & AI Storage
+instance/
+.cache/
+.chroma/
+chroma_db/
+
+# Additional Compiled Files
+*.pyd
+*.dll
+*.dylib
+
+# Rotated Logs
+*.log.*

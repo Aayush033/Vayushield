@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VayuShield AI — Winter Smog & Air-Pollution Intelligence Platform</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Accessibility Skip Navigation -->
+  <a href="#panelAirPulse" class="skip-link">Skip to main content</a>
+  <div id="srAnnouncement" class="sr-only" role="status" aria-live="polite"></div>
+
+  <!-- Application Shell -->
+  <div id="app" class="app-layout">
+    
+    <!-- Top Header Navigation -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="logo-mark">
+          <svg viewBox="0 0 32 32" fill="none" class="brand-icon">
+            <circle cx="16" cy="16" r="14" stroke="#00e5b3" stroke-width="2" stroke-opacity="0.4"/>
+            <path d="M9 16C11 12 14 12 16 16C18 20 21 20 23 16" stroke="#00e5b3" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M7 21C9.5 17.5 13 17.5 15.5 21C18 24.5 21.5 24.5 24 21" stroke="#00d2ff" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="21" cy="11" r="2" fill="#00e5b3"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">VayuShield <span class="ai-pill">AI</span></h1>
+          <p class="brand-tagline">Understand Your Air. Protect Your Home. Change Your Neighbourhood.</p>
+        </div>
+      </div>
+
+      <!-- Center Controls: City Selector & Search -->
+      <div class="header-controls">
+        <div class="city-selector-wrapper">
+          <svg class="control-icon" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+          </svg>
+          <select id="citySelect" aria-label="Select Indian City">
+            <option value="Delhi" selected>Delhi (NCR)</option>
+            <option value="Gurugram">Gurugram (NCR)</option>
+            <option value="Noida">Noida (NCR)</option>
+            <option value="Ghaziabad">Ghaziabad (NCR)</option>
+            <option value="Ludhiana">Ludhiana (Punjab)</option>
+            <option value="Amritsar">Amritsar (Punjab)</option>
+            <option value="Chandigarh">Chandigarh</option>
+            <option value="Kanpur">Kanpur (UP)</option>
+            <option value="Lucknow">Lucknow (UP)</option>
+            <option value="Patna">Patna (Bihar)</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Pune">Pune</option>
+            <option value="Bengaluru">Bengaluru</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Kolkata">Kolkata</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Jaipur">Jaipur</option>
+          </select>
+        </div>
+
+        <!-- Language Selector -->
+        <div class="lang-selector-wrapper">
+          <select id="langSelect" aria-label="Select Interface & AI Language">
+            <option value="en" selected>English</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+          </select>
+        </div>
+
+        <!-- Contextual AI Assistant Launch Button -->
+        <button id="openAssistantBtn" class="btn btn-assistant" aria-label="Toggle AI Environmental Assistant">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke-linecap="round"/>
+          </svg>
+          <span>AI Assistant</span>
+          <span class="indicator-dot"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Four Tabs Navigation -->
+    <nav class="primary-tabs" role="tablist" aria-label="Main Navigation Tabs">
+      <button class="tab-button active" role="tab" aria-selected="true" data-tab="air_pulse" id="tabAirPulse">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>1. AIR PULSE</span>
+      </button>
+
+      <button class="tab-button" role="tab" aria-selected="false" data-tab="home_shield" id="tabHomeShield">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>2. HOME SHIELD</span>
+      </button>
+
+      <button class="tab-button" role="tab" aria-selected="false" data-tab="impact_lab" id="tabImpactLab">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10 2v7.31L4.69 18a2 2 0 0 0 1.71 3h11.2a2 2 0 0 0 1.71-3L14 9.31V2M8.5 2h7M14 9.3h-4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>3. IMPACT LAB</span>
+      </button>
+
+      <button class="tab-button" role="tab" aria-selected="false" data-tab="community" id="tabCommunity">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>4. COMMUNITY ACTION</span>
+      </button>
+    </nav>
+
+    <!-- Main Workspace Container -->
+    <main class="main-content">
+
+      <!-- ========================================== -->
+      <!-- TAB 1: AIR PULSE                          -->
+      <!-- ========================================== -->
+      <section id="panelAirPulse" class="tab-panel active" role="tabpanel" aria-labelledby="tabAirPulse">
+        
+        <!-- Live Status Bar -->
+        <div class="panel-subbar">
+          <div class="status-meta">
+            <span id="dataFreshnessBadge" class="badge">Checking source...</span>
+            <span id="stationName" class="station-meta">Checking station availability...</span>
+          </div>
+          <div class="source-attribution">
+            <span id="sourceProvider">Data not loaded</span>
+            <span class="meta-dot">·</span>
+            <span id="observedTime">No observation loaded</span>
+            <a id="sourceLink" href="https://cpcb.nic.in/" target="_blank" rel="noopener" class="source-link">Source link</a>
+          </div>
+        </div>
+
+        <div class="airpulse-grid">
+          <!-- Primary AQI Card -->
+          <div class="card card-hero aqi-hero-card">
+            <div class="card-header">
+              <div>
+                <span id="aqiCardHeading" class="card-label">AIR QUALITY INTELLIGENCE</span>
+                <div id="naqiStatusDetail" class="text-xs text-slate-400 mt-0.5">Evaluating CPCB Compliance...</div>
+              </div>
+              <span id="aqiCategoryTag" class="category-pill">Not yet classified</span>
+            </div>
+            
+            <div class="aqi-display-row">
+              <div class="aqi-value-box">
+                <span id="aqiNumber" class="aqi-number">--</span>
+                <span id="aqiScaleLabel" class="aqi-scale">--</span>
+              </div>
+              <div class="aqi-details">
+                <div class="dominant-pollutant-row">
+                  <span class="muted-label">Dominant Pollutant:</span>
+                  <strong id="dominantPollutant" class="highlight-val">--</strong>
+                </div>
+                <div class="cpcb-scale-bar" title="CPCB National AQI Scale">
+                  <span class="scale-segment seg-good" title="Good (0-50)"></span>
+                  <span class="scale-segment seg-sat" title="Satisfactory (51-100)"></span>
+                  <span class="scale-segment seg-mod" title="Moderate (101-200)"></span>
+                  <span class="scale-segment seg-poor" title="Poor (201-300)"></span>
+                  <span class="scale-segment seg-verypoor" title="Very Poor (301-400)"></span>
+                  <span class="scale-segment seg-severe" title="Severe (401-500)"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Public Health Advisory -->
+            <div class="health-advisory-box">
+              <div class="advisory-title">
+                <svg class="advisory-icon" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                </svg>
+                <span>General Precautionary Health Guidance</span>
+              </div>
+              <p id="healthAdvisoryText" class="advisory-text">Loading verified guidance...</p>
+            </div>
+          </div>
+
+          <!-- 6 Pollutant Breakdown Cards -->
+          <div class="pollutants-container">
+            <h3 class="section-heading">Detailed Pollutant Breakdown</h3>
+            <div id="pollutantsGrid" class="pollutants-grid">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 24-Hour Atmospheric Forecast & Inversion Trend -->
+        <div class="card forecast-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">24-Hour Atmospheric Forecast & Diurnal Smog Cycle</h3>
+              <p class="card-caption">Derived from Open-Meteo atmospheric chemical transport models (CAMS/SILAM grid baseline).</p>
+            </div>
+            <span class="badge badge-model">ATMOSPHERIC MODEL</span>
+          </div>
+
+          <div id="forecastTrendContainer" class="forecast-timeline-scroll">
+            <!-- Dynamic 24-hr bars -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 2: HOME SHIELD                         -->
+      <!-- ========================================== -->
+      <section id="panelHomeShield" class="tab-panel" role="tabpanel" aria-labelledby="tabHomeShield">
+        
+        <div class="homeshield-layout">
+          
+          <!-- Column A: Household Profile & Room CADR Calculator -->
+          <div class="homeshield-sidebar">
+            
+            <!-- Household Profile Form -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Household Air Profile</h3>
+                <span class="badge">CUSTOMIZED</span>
+              </div>
+              
+              <form id="householdForm" class="form-grid">
+                <div class="form-group">
+                  <label for="profileHouseholdSize">Household Size (People)</label>
+                  <input type="number" id="profileHouseholdSize" min="1" max="20" value="4" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="profileCommuteMode">Daily Commute Mode</label>
+                  <select id="profileCommuteMode">
+                    <option value="solo_petrol_car">Solo Petrol Car</option>
+                    <option value="solo_diesel_car">Solo Diesel Car</option>
+                    <option value="petrol_two_wheeler">Petrol Scooter / Bike</option>
+                    <option value="carpool">Shared Carpool</option>
+                    <option value="metro_rail">Metro Rail / Train</option>
+                    <option value="public_bus">Public Bus</option>
+                    <option value="electric_two_wheeler">Electric Vehicle (EV)</option>
+                    <option value="cycling_walking">Cycling / Walking</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="profileCommuteKm">Roundtrip Commute (km/day)</label>
+                  <input type="number" id="profileCommuteKm" min="0" max="200" value="20" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="profileCookingFuel">Primary Cooking Fuel</label>
+                  <select id="profileCookingFuel">
+                    <option value="lpg">LPG Cylinder</option>
+                    <option value="png">Piped Natural Gas (PNG)</option>
+                    <option value="induction">Electric Induction</option>
+                    <option value="biomass">Biomass / Firewood / Chulha</option>
+                  </select>
+                </div>
+
+                <div class="form-group-full">
+                  <label class="form-label">Vulnerable Family Members</label>
+                  <div class="checkbox-group">
+                    <label class="checkbox-item">
+                      <input type="checkbox" id="profileHasChildren">
+                      <span>Children (&lt; 12 yrs)</span>
+                    </label>
+                    <label class="checkbox-item">
+                      <input type="checkbox" id="profileHasElderly">
+                      <span>Older Adults (65+)</span>
+                    </label>
+                    <label class="checkbox-item">
+                      <input type="checkbox" id="profileHasRespiratory">
+                      <span>Asthma / Respiratory Risk</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-group-full" style="margin-top: 8px;">
+                  <label class="checkbox-item" style="font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: flex-start; gap: 8px;">
+                    <input type="checkbox" id="profileConsentGiven" style="margin-top: 2px;">
+                    <span>I consent to session processing of my household profile parameters for customized clean-air recommendations.</span>
+                  </label>
+                </div>
+
+                <div class="form-actions" style="display: flex; gap: 8px;">
+                  <button type="submit" class="btn btn-primary" id="saveProfileBtn">Update AirShield Plan</button>
+                  <button type="button" class="btn btn-secondary" id="clearProfileBtn" aria-label="Revoke consent and delete saved profile data">Revoke &amp; Clear Profile</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Indoor Air Quality Lab: CADR Calculator -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Indoor AQ Lab: CADR Sizing</h3>
+                  <p class="card-caption">Calculate required clean air volume for your primary living or bedroom.</p>
+                </div>
+              </div>
+
+              <div class="cadr-calculator-body">
+                <div class="dimensions-row">
+                  <div class="dim-field">
+                    <label>Length (m)</label>
+                    <input type="number" id="roomLength" value="4.0" step="0.1" min="1">
+                  </div>
+                  <div class="dim-field">
+                    <label>Width (m)</label>
+                    <input type="number" id="roomWidth" value="3.5" step="0.1" min="1">
+                  </div>
+                  <div class="dim-field">
+                    <label>Height (m)</label>
+                    <input type="number" id="roomHeight" value="3.0" step="0.1" min="1.5">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="purifierCadr">Your Purifier CADR (m³/h, 0 if none)</label>
+                  <input type="number" id="purifierCadr" value="280" min="0" max="1500">
+                </div>
+
+                <div id="cadrResults" class="cadr-output-box">
+                  <!-- Dynamically computed -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Column B: Adaptive Ventilation Timeline & Personalized Plan -->
+          <div class="homeshield-main">
+            
+            <!-- Adaptive Ventilation Timeline -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Adaptive Ventilation Timeline</h3>
+                  <p class="card-caption">Based on diurnal temperature inversions and solar convection dispersion windows.</p>
+                </div>
+                <span class="badge badge-info">SOLAR CONVECTION MODEL</span>
+              </div>
+
+              <div id="ventilationTimelineContainer" class="ventilation-timeline">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <!-- Personalized AirShield Routine (GenAI) -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Personalized 24-Hour AirShield Routine</h3>
+                  <p class="card-caption">Synthesized specifically for your household members and current local smog readings.</p>
+                </div>
+                <div id="aiAttributionBadgeRoutine" class="ai-attribution-pill">
+                  <span>Gemini 3.8 Flash</span>
+                </div>
+              </div>
+
+              <div id="personalizedRoutineContent" class="markdown-content">
+                <div class="loading-state">
+                  <div class="spinner"></div>
+                  <p>Synthesizing personalized household routine using multi-model Gemini...</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Practical Indoor Air Hacks -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Evidence-Based Indoor Smog Practices</h3>
+                <span class="badge">VERIFIED PRACTICES</span>
+              </div>
+              <div id="indoorHacksGrid" class="hacks-grid">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 3: IMPACT LAB (Choice-to-Impact)       -->
+      <!-- ========================================== -->
+      <section id="panelImpactLab" class="tab-panel" role="tabpanel" aria-labelledby="tabImpactLab">
+        
+        <div class="impactlab-header">
+          <div>
+            <h2 class="section-title">Choice-to-Impact Simulator</h2>
+            <p class="section-subtitle">Deterministic environmental, particulate, and financial savings calculated from verified Indian emission factors.</p>
+          </div>
+          <div class="category-filter-pills" id="impactCategoryFilters">
+            <button class="pill-btn active" data-cat="all">All Habits</button>
+            <button class="pill-btn" data-cat="transport">Transport</button>
+            <button class="pill-btn" data-cat="cooking_heating">Cooking & Heating</button>
+            <button class="pill-btn" data-cat="waste">Waste Management</button>
+            <button class="pill-btn" data-cat="household">Household & Idling</button>
+          </div>
+        </div>
+
+        <div class="impactlab-grid">
+          
+          <!-- Habit Selector & Simulator Controls -->
+          <div class="card simulator-card">
+            <div class="card-header">
+              <h3 class="card-title">Simulate a Sustainable Routine Swap</h3>
+              <span class="badge badge-accent">DETERMINISTIC ENGINE</span>
+            </div>
+
+            <div class="form-group">
+              <label for="habitSwapSelect">Select Habit Swap</label>
+              <select id="habitSwapSelect" class="form-control select-large">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <div id="swapDescriptionBox" class="swap-description-box">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="form-group">
+              <div class="slider-header">
+                <label id="sliderUnitsLabel" for="monthlyUnitsInput">Monthly Activity Quantity</label>
+                <span id="sliderUnitsVal" class="slider-val-badge">400</span>
+              </div>
+              <input type="range" id="monthlyUnitsSlider" min="10" max="1500" value="400" step="10" class="custom-range">
+              <input type="number" id="monthlyUnitsInput" min="1" value="400" class="form-control" style="margin-top: 8px;">
+            </div>
+
+            <div class="form-group">
+              <label for="userFuelPrice">Custom Fuel Price (₹/L, optional)</label>
+              <input type="number" id="userFuelPrice" placeholder="Default: ₹96.72 / L" step="0.5" class="form-control">
+            </div>
+
+            <div class="simulator-actions">
+              <button id="calculateImpactBtn" class="btn btn-primary">Recalculate Impact</button>
+              <button id="saveScenarioBtn" class="btn btn-secondary">Save Scenario</button>
+            </div>
+          </div>
+
+          <!-- Deterministic Impact Scorecards -->
+          <div class="impact-metrics-container">
+            
+            <div class="metrics-grid">
+              <!-- Metric 1: CO2e Avoided -->
+              <div class="card metric-card">
+                <span class="metric-label">CO2e EMISSIONS AVOIDED</span>
+                <div class="metric-value-row">
+                  <span id="metricCo2eMonth" class="metric-number">--</span>
+                  <span class="metric-unit">kg / month</span>
+                </div>
+                <span id="metricCo2eYear" class="metric-subtext">-- kg / year</span>
+              </div>
+
+              <!-- Metric 2: PM2.5 Emissions Avoided at Source -->
+              <div class="card metric-card metric-card-pm">
+                <span class="metric-label">PM2.5 AVOIDED AT SOURCE</span>
+                <div class="metric-value-row">
+                  <span id="metricPm25Month" class="metric-number">--</span>
+                  <span class="metric-unit">grams / month</span>
+                </div>
+                <span id="metricPm25Year" class="metric-subtext">-- grams / year</span>
+              </div>
+
+              <!-- Metric 3: Fuel & Expense Saved -->
+              <div class="card metric-card metric-card-inr">
+                <span class="metric-label">ESTIMATED EXPENSE SAVED</span>
+                <div class="metric-value-row">
+                  <span class="rupee-sign">₹</span>
+                  <span id="metricInrMonth" class="metric-number">--</span>
+                  <span class="metric-unit">/ month</span>
+                </div>
+                <span id="metricInrYear" class="metric-subtext">₹-- / year</span>
+              </div>
+            </div>
+
+            <!-- Before vs After Comparison Table -->
+            <div class="card">
+              <h3 class="card-title">Before vs After Comparison</h3>
+              <div class="table-responsive">
+                <table class="comparison-table">
+                  <thead>
+                    <tr>
+                      <th>Factor</th>
+                      <th>Current Baseline</th>
+                      <th>Sustainable Alternative</th>
+                      <th>Net Difference</th>
+                    </tr>
+                  </thead>
+                  <tbody id="comparisonTableBody">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+              <div id="uncertaintyBadgeRow" class="uncertainty-row">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- GenAI Impact Explanation & Practical Steps -->
+        <div class="card impact-explanation-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">GenAI Impact Intelligence & Practical Steps</h3>
+              <p class="card-caption">Contextual analysis explaining trade-offs, real-world adoption, and urban smog impact.</p>
+            </div>
+            <div class="header-action-group">
+              <button id="explainWithAiBtn" class="btn btn-outline">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4" stroke-linecap="round"/>
+                </svg>
+                Explain with Gemini
+              </button>
+              <div id="aiAttributionBadgeImpact" class="ai-attribution-pill hidden">
+                <span id="aiModelUsedImpact">Gemini 3.8 Flash</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="impactAiExplanationContent" class="markdown-content">
+            <p class="placeholder-text">Click "Explain with Gemini" to generate a personalized, science-grounded explanation of your simulated savings and practical adoption steps.</p>
+          </div>
+        </div>
+
+        <!-- Saved Scenarios Drawer -->
+        <div class="card saved-scenarios-card">
+          <div class="card-header">
+            <h3 class="card-title">Your Saved Impact Scenarios</h3>
+            <span id="savedScenariosCount" class="badge">0 Scenarios</span>
+          </div>
+          <div id="savedScenariosList" class="saved-scenarios-grid">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 4: COMMUNITY ACTION                    -->
+      <!-- ========================================== -->
+      <section id="panelCommunity" class="tab-panel" role="tabpanel" aria-labelledby="tabCommunity">
+        
+        <!-- Community Controls Header -->
+        <div class="community-header">
+          <div class="community-selector-col">
+            <label for="communityGroupSelect" class="form-label">Active Community Organization</label>
+            <div class="group-select-row">
+              <select id="communityGroupSelect" class="form-control select-large">
+                <!-- Dynamically populated -->
+              </select>
+              <button id="openCreateGroupModalBtn" class="btn btn-secondary">+ New Group</button>
+            </div>
+          </div>
+
+          <div class="brief-gen-col">
+            <button id="generateActionBriefBtn" class="btn btn-primary btn-sparkle">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Draft RWA Clean-Air Brief</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Verified Community Impact Ledger -->
+        <div class="card ledger-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Verified Community Impact Ledger</h3>
+              <p class="card-caption">Aggregated from verified community tasks recorded in the database.</p>
+            </div>
+            <span class="badge badge-accent">AUDITED RECORDS</span>
+          </div>
+
+          <div class="ledger-stats-grid">
+            <div class="ledger-stat-box">
+              <span class="ledger-stat-number" id="ledgerTotalActions">--</span>
+              <span class="ledger-stat-label">Total Initiatives</span>
+            </div>
+            <div class="ledger-stat-box stat-highlight">
+              <span class="ledger-stat-number" id="ledgerCompletedActions">--</span>
+              <span class="ledger-stat-label">Verified Completed</span>
+            </div>
+            <div class="ledger-stat-box">
+              <span class="ledger-stat-number" id="ledgerLeafWasteKg">--</span>
+              <span class="ledger-stat-label">Leaf Waste Diverted (kg)</span>
+            </div>
+            <div class="ledger-stat-box">
+              <span class="ledger-stat-number" id="ledgerTripsSaved">--</span>
+              <span class="ledger-stat-label">Shared Carpool Trips</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Community Tasks Workspace -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Clean-Air Action Tasks</h3>
+              <p class="card-caption">Coordinate anti-burning night patrols, school idling campaigns, and composting.</p>
+            </div>
+            <button id="openCreateActionModalBtn" class="btn btn-outline btn-sm">+ Add Action Task</button>
+          </div>
+
+          <!-- Action Tasks List -->
+          <div id="communityActionsList" class="community-actions-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- AI Action Brief Viewer -->
+        <div id="briefViewerCard" class="card brief-viewer-card hidden">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Generated RWA Clean-Air Action Brief</h3>
+              <p class="card-caption" id="briefMetaCaption">Synthesized using multi-model Gemini</p>
+            </div>
+            <div class="header-action-group">
+              <button id="copyBriefBtn" class="btn btn-outline btn-sm">Copy Text</button>
+              <div id="aiAttributionBadgeBrief" class="ai-attribution-pill">
+                <span id="aiModelUsedBrief">Gemini 3.8 Flash</span>
+              </div>
+            </div>
+          </div>
+          <div id="briefContent" class="markdown-content">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Persistent Contextual AI Assistant Side Drawer -->
+    <aside id="assistantDrawer" class="assistant-drawer" aria-label="VayuShield AI Environmental Assistant Drawer" aria-hidden="true">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <div class="drawer-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#00e5b3" stroke-width="2">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="drawer-title">VayuShield AI Assistant</h3>
+            <span id="assistantContextBadge" class="drawer-context-pill">Context: Air Pulse (Delhi)</span>
+          </div>
+        </div>
+        <button id="closeAssistantBtn" class="btn-close" aria-label="Close Assistant Drawer">&times;</button>
+      </div>
+
+      <!-- Quick Contextual Prompt Chips -->
+      <div id="quickPromptChips" class="quick-chips-row">
+        <!-- Populated based on active tab -->
+      </div>
+
+      <!-- Chat Messages Container -->
+      <div id="chatMessages" class="chat-messages-container">
+        <div class="chat-message assistant">
+          <div class="message-bubble">
+            <p>Hello! I am your <strong>VayuShield AI Environmental Assistant</strong>. I am grounded in live air-quality observations, Indian CPCB guidelines, and your active household/community data.</p>
+            <p>How can I help you protect your home or coordinate with your neighbourhood today?</p>
+          </div>
+          <div class="attribution-tag">Official VayuShield AI Core</div>
+        </div>
+      </div>
+
+      <!-- Input Form -->
+      <form id="assistantChatForm" class="drawer-input-form">
+        <div class="input-row">
+          <input type="text" id="assistantInput" placeholder="Ask about smog, ventilation, CADR, masks, or RWA steps..." required autocomplete="off">
+          <button type="submit" id="sendAssistantBtn" class="btn btn-send" aria-label="Send Message">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </aside>
+
+    <!-- Overlay backdrop for drawer / modals -->
+    <div id="drawerOverlay" class="drawer-backdrop"></div>
+
+    <!-- Create Group Modal -->
+    <div id="createGroupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="createGroupModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="createGroupModalTitle" class="modal-title">Register Clean-Air Community Group</h3>
+          <button id="closeGroupModalBtn" class="btn-close" aria-label="Close register group dialog">&times;</button>
+        </div>
+        <form id="createGroupForm">
+          <div class="form-group">
+            <label for="newGroupName">Organization / Society Name</label>
+            <input type="text" id="newGroupName" required placeholder="e.g. Greenwood City RWA">
+          </div>
+          <div class="form-group">
+            <label for="newGroupType">Group Type</label>
+            <select id="newGroupType">
+              <option value="rwa">Resident Welfare Association (RWA)</option>
+              <option value="housing_society">Housing Society</option>
+              <option value="school">School / College</option>
+              <option value="resident_network">Informal Resident Network</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newGroupCity">City</label>
+            <input type="text" id="newGroupCity" required value="Delhi">
+          </div>
+          <div class="form-group">
+            <label for="newGroupLocality">Locality / Sector</label>
+            <input type="text" id="newGroupLocality" placeholder="e.g. Sector 51">
+          </div>
+          <div class="form-group">
+            <label for="newGroupDesc">Description</label>
+            <textarea id="newGroupDesc" rows="2" placeholder="Brief statement of purpose"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="cancelGroupModalBtn" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Group</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Create Action Modal -->
+    <div id="createActionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="createActionModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="createActionModalTitle" class="modal-title">Add Clean-Air Action Task</h3>
+          <button id="closeActionModalBtn" class="btn-close" aria-label="Close add task dialog">&times;</button>
+        </div>
+        <form id="createActionForm">
+          <div class="form-group">
+            <label for="newActionTitle">Task Title</label>
+            <input type="text" id="newActionTitle" required placeholder="e.g. Inspect construction site green dust nets">
+          </div>
+          <div class="form-group">
+            <label for="newActionCategory">Action Category</label>
+            <select id="newActionCategory">
+              <option value="anti_burning">Anti-Burning (Leaf &amp; Waste Patrol)</option>
+              <option value="carpooling">Carpooling &amp; Shared Transit</option>
+              <option value="idling_reduction">No-Idling Zone Enforcement</option>
+              <option value="dust_control">Construction &amp; Road Dust Control</option>
+              <option value="indoor_safety">Indoor Air Quality Awareness</option>
+              <option value="awareness">Community Campaign</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newActionPerson">Responsible Person / Committee</label>
+            <input type="text" id="newActionPerson" required placeholder="e.g. Maintenance Head or Security In-charge">
+          </div>
+          <div class="form-group">
+            <label for="newActionDueDate">Due Date / Frequency</label>
+            <input type="text" id="newActionDueDate" placeholder="e.g. Daily or Nov 25">
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="cancelActionModalBtn" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Application Script -->
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
+

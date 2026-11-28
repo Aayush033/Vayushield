@@ -1,0 +1,62 @@
+# =============================================================================
+# VayuShield AI — Docker Build Exclusions
+# =============================================================================
+
+# Version control
+.git
+.gitignore
+
+# Virtual environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment secrets (injected at runtime, never baked in)
+.env
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Test and quality tooling (not needed in production)
+tests/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Build artifacts and archives
+artifacts/
+*.zip
+*.tar.gz
+
+# Documentation (optional — keep if serving docs from container)
+docs/
+
+# Database files (created at runtime)
+*.db
+*.db-journal
+*.sqlite3
+
+# OS junk
+Thumbs.db
+.DS_Store
+
+# Docker files themselves
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Node / npm (if any)
+node_modules/
+
+# Logs
+*.log
+logs/
