@@ -1423,4 +1423,304 @@ select,
   min-width: 24px;
 }
 
+/* ===================================================================
+   VAYUSHIELD AI — MARKDOWN RENDERING, AUDIO PLAYER & TOUR STYLES
+   =================================================================== */
+
+/* Enhanced Markdown Lists and Headings */
+.markdown-content, .message-bubble {
+  color: var(--text-main);
+}
+
+.markdown-content p, .message-bubble p {
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+.markdown-content h3, .markdown-content h4, .markdown-content h5,
+.message-bubble h4, .message-bubble h5 {
+  color: var(--brand-teal);
+  font-weight: 600;
+  margin-top: 14px;
+  margin-bottom: 6px;
+}
+
+.markdown-content h3 { font-size: 1.1rem; }
+.markdown-content h4 { font-size: 0.98rem; }
+.markdown-content h5 { font-size: 0.9rem; color: var(--brand-cyan); }
+
+.markdown-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.markdown-list li {
+  position: relative;
+  padding-left: 22px;
+  line-height: 1.55;
+  font-size: 0.9rem;
+}
+
+.markdown-list li::before {
+  content: "•";
+  position: absolute;
+  left: 6px;
+  color: var(--brand-teal);
+  font-weight: bold;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+.markdown-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 6px 0;
+  line-height: 1.5;
+}
+
+.step-badge-num {
+  background: rgba(0, 229, 179, 0.15);
+  color: var(--brand-teal);
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  min-width: 20px;
+  text-align: center;
+}
+
+.markdown-quote {
+  border-left: 3px solid var(--brand-cyan);
+  background: rgba(0, 210, 255, 0.06);
+  padding: 8px 12px;
+  margin: 10px 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.markdown-hr {
+  border: 0;
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 14px 0;
+}
+
+/* Audio Player Controls */
+.audio-inline-ctrls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-audio-speak, .btn-audio-stop {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.btn-audio-speak:hover {
+  background: rgba(0, 229, 179, 0.15);
+  color: var(--brand-teal);
+  border-color: var(--brand-teal);
+}
+
+.btn-audio-stop {
+  color: #f43f5e;
+}
+
+.btn-audio-stop:hover {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: #f43f5e;
+}
+
+.btn-audio-speak.audio-playing {
+  background: rgba(0, 229, 179, 0.25);
+  color: #00e5b3;
+  border-color: #00e5b3;
+  animation: audioPulse 1.5s infinite;
+}
+
+@keyframes audioPulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 229, 179, 0.4); }
+  70% { box-shadow: 0 0 0 6px rgba(0, 229, 179, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 229, 179, 0); }
+}
+
+.message-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 0 4px;
+}
+
+.message-audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.message-audio-controls .btn-audio-speak,
+.message-audio-controls .btn-audio-stop {
+  font-size: 0.7rem;
+  padding: 2px 7px;
+}
+
+.advisory-title-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-tour {
+  font-size: 0.8rem;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  background: rgba(0, 210, 255, 0.1);
+  color: var(--brand-cyan);
+  border-color: rgba(0, 210, 255, 0.3);
+}
+
+.btn-tour:hover {
+  background: rgba(0, 210, 255, 0.2);
+  border-color: var(--brand-cyan);
+}
+
+/* Welcome Guide Modal */
+.modal-card-lg {
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.welcome-header-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.welcome-badge-icon {
+  font-size: 2rem;
+}
+
+.modal-caption {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.welcome-hero-banner {
+  background: linear-gradient(135deg, rgba(0, 229, 179, 0.1), rgba(0, 210, 255, 0.08));
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+
+.welcome-hero-banner h4 {
+  color: var(--brand-teal);
+  font-size: 0.98rem;
+  margin-bottom: 6px;
+}
+
+.welcome-hero-banner p {
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.welcome-steps-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.welcome-step-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.step-num-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0, 229, 179, 0.15);
+  color: var(--brand-teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.step-card-text h5 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.step-card-text p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.welcome-guest-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+
+.welcome-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.welcome-input-row {
+  display: flex;
+  gap: 10px;
+}
+
+.welcome-input {
+  flex: 1;
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+}
+
+.welcome-input:focus {
+  border-color: var(--brand-teal);
+  outline: none;
+}
+
+
 

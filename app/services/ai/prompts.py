@@ -63,8 +63,14 @@ def build_household_routine_prompt(
         )
 
     lang_instruction = {
-        "hi": "Respond in clear, natural Hindi (हिन्दी).",
-        "pa": "Respond in clear, natural Punjabi (ਪੰਜਾਬੀ).",
+        "hi": (
+            "CRITICAL: The user has chosen Hindi (हिन्दी). You MUST generate the entire routine in fluent, natural Hindi using Devanagari script. "
+            "All headings, time slots, instructions, tips, and explanations MUST be written in Hindi. Do not use English paragraphs."
+        ),
+        "pa": (
+            "CRITICAL: The user has chosen Punjabi (ਪੰਜਾਬੀ). You MUST generate the entire routine in fluent, natural Punjabi using Gurmukhi script. "
+            "All headings, time slots, instructions, tips, and explanations MUST be written in Punjabi. Do not use English paragraphs."
+        ),
         "en": "Respond in clear English.",
     }.get(language, "Respond in clear English.")
 
@@ -130,6 +136,18 @@ def build_impact_explanation_prompt(
     language: str = "en",
 ) -> str:
     """Construct prompt for contextual explanation of deterministic impact calculation."""
+    lang_instruction = {
+        "hi": (
+            "CRITICAL: The user selected Hindi (हिन्दी). You MUST write this ENTIRE response in fluent Hindi using Devanagari script. "
+            "All explanations, headings, and recommendations must be in Hindi. Strictly preserve all exact numbers and units."
+        ),
+        "pa": (
+            "CRITICAL: The user selected Punjabi (ਪੰਜਾਬੀ). You MUST write this ENTIRE response in fluent Punjabi using Gurmukhi script. "
+            "All explanations, headings, and recommendations must be in Punjabi. Strictly preserve all exact numbers and units."
+        ),
+        "en": "Respond in clear English.",
+    }.get(language, "Respond in clear English.")
+
     return f"""Task: Provide an insightful, practical explanation of this simulated lifestyle emission swap.
 
 Deterministic Engine Results:
@@ -147,6 +165,7 @@ Instructions:
 3. Mention any real-world trade-offs (e.g., commute time vs comfort) and how to overcome them.
 4. Carefully explain that this calculation estimates potential emission reductions from the selected habit swap. Clarify that avoided emissions reduce source pollution but do not directly measure or guarantee changes in ambient urban AQI or atmospheric concentration.
 5. STRICT RULE: DO NOT alter, invent, or override the numbers given above. Cite the exact figures ({co2e_avoided_kg} kg CO2e, {pm25_avoided_g} g PM2.5, ₹{inr_saved}).
+6. Language Requirement: {lang_instruction}
 """
 
 
@@ -166,6 +185,18 @@ def build_action_brief_prompt(
         else "Anti-leaf burning, carpooling clusters, and green net dust barriers"
     )
 
+    lang_instruction = {
+        "hi": (
+            "CRITICAL: The user selected Hindi (हिन्दी). You MUST write this ENTIRE Action Brief in formal, motivating Hindi using Devanagari script. "
+            "All headings, roles, timeline steps, and the notice template must be in Hindi. Do not use English."
+        ),
+        "pa": (
+            "CRITICAL: The user selected Punjabi (ਪੰਜਾਬੀ). You MUST write this ENTIRE Action Brief in formal, motivating Punjabi using Gurmukhi script. "
+            "All headings, roles, timeline steps, and the notice template must be in Punjabi. Do not use English."
+        ),
+        "en": "Respond in clear English.",
+    }.get(language, "Respond in clear English.")
+
     return f"""Task: Draft a formal, inspiring, and actionable Community Clean-Air Action Brief.
 
 Community Information:
@@ -178,6 +209,7 @@ Community Information:
 Important Guidance:
 - The AI must not treat unverified or contextual readings as official CPCB NAQI government measurements.
 - The AI must not fabricate community achievements, verified documents, or guaranteed citywide AQI improvements.
+- Language Requirement: {lang_instruction}
 
 Please generate a structured Action Brief in clean Markdown containing:
 1. Executive Summary & AQI Context (1 paragraph)

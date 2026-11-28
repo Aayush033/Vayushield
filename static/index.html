@@ -70,12 +70,18 @@
           </select>
         </div>
 
+        <!-- App Guide / How it Works Button -->
+        <button id="openWelcomeTourBtn" class="btn btn-outline btn-tour" aria-label="Open App Guide & Tutorial">
+          <span class="tour-icon">📖</span>
+          <span data-i18n="appTourBtn">App Guide</span>
+        </button>
+
         <!-- Contextual AI Assistant Launch Button -->
         <button id="openAssistantBtn" class="btn btn-assistant" aria-label="Toggle AI Environmental Assistant">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke-linecap="round"/>
           </svg>
-          <span>AI Assistant</span>
+          <span data-i18n="assistantBtn">AI Assistant</span>
           <span class="indicator-dot"></span>
         </button>
       </div>
@@ -87,28 +93,28 @@
         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>1. AIR PULSE</span>
+        <span data-i18n="tabAirPulse">1. AIR PULSE</span>
       </button>
 
       <button class="tab-button" role="tab" aria-selected="false" data-tab="home_shield" id="tabHomeShield">
         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>2. HOME SHIELD</span>
+        <span data-i18n="tabHomeShield">2. HOME SHIELD</span>
       </button>
 
       <button class="tab-button" role="tab" aria-selected="false" data-tab="impact_lab" id="tabImpactLab">
         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M10 2v7.31L4.69 18a2 2 0 0 0 1.71 3h11.2a2 2 0 0 0 1.71-3L14 9.31V2M8.5 2h7M14 9.3h-4" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>3. IMPACT LAB</span>
+        <span data-i18n="tabImpactLab">3. IMPACT LAB</span>
       </button>
 
       <button class="tab-button" role="tab" aria-selected="false" data-tab="community" id="tabCommunity">
         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>4. COMMUNITY ACTION</span>
+        <span data-i18n="tabCommunityAction">4. COMMUNITY ACTION</span>
       </button>
     </nav>
 
@@ -169,10 +175,20 @@
             <!-- Public Health Advisory -->
             <div class="health-advisory-box">
               <div class="advisory-title">
-                <svg class="advisory-icon" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
-                </svg>
-                <span>General Precautionary Health Guidance</span>
+                <div class="advisory-title-left">
+                  <svg class="advisory-icon" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                  </svg>
+                  <span data-i18n="advisoryTitle">General Precautionary Health Guidance</span>
+                </div>
+                <div class="audio-inline-ctrls">
+                  <button type="button" class="btn-audio-speak" onclick="SpeechManager.speak(document.getElementById('healthAdvisoryText').textContent, this)" title="Listen to Health Advisory">
+                    🔊 <span class="audio-btn-label" data-i18n="listenAudio">Listen</span>
+                  </button>
+                  <button type="button" class="btn-audio-stop" onclick="SpeechManager.stop()" title="Stop audio">
+                    ⏹️ <span data-i18n="stopAudio">Stop</span>
+                  </button>
+                </div>
               </div>
               <p id="healthAdvisoryText" class="advisory-text">Loading verified guidance...</p>
             </div>
@@ -348,11 +364,21 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">Personalized 24-Hour AirShield Routine</h3>
+                  <h3 class="card-title" data-i18n="routineTitle">Personalized 24-Hour AirShield Routine</h3>
                   <p class="card-caption">Synthesized specifically for your household members and current local smog readings.</p>
                 </div>
-                <div id="aiAttributionBadgeRoutine" class="ai-attribution-pill">
-                  <span>Gemini 3.8 Flash</span>
+                <div class="header-action-group">
+                  <div class="audio-inline-ctrls">
+                    <button type="button" class="btn-audio-speak" onclick="SpeechManager.speak(document.getElementById('personalizedRoutineContent').textContent, this)" title="Listen to 24-Hour Routine">
+                      🔊 <span class="audio-btn-label" data-i18n="listenToPlan">Listen to Plan</span>
+                    </button>
+                    <button type="button" class="btn-audio-stop" onclick="SpeechManager.stop()" title="Stop audio">
+                      ⏹️ <span data-i18n="stopAudio">Stop</span>
+                    </button>
+                  </div>
+                  <div id="aiAttributionBadgeRoutine" class="ai-attribution-pill">
+                    <span>Gemini 3.8 Flash</span>
+                  </div>
                 </div>
               </div>
 
@@ -511,11 +537,19 @@
               <p class="card-caption">Contextual analysis explaining trade-offs, real-world adoption, and urban smog impact.</p>
             </div>
             <div class="header-action-group">
+              <div class="audio-inline-ctrls">
+                <button type="button" class="btn-audio-speak" onclick="SpeechManager.speak(document.getElementById('impactAiExplanationContent').textContent, this)" title="Listen to Explanation">
+                  🔊 <span class="audio-btn-label" data-i18n="listenToExplanation">Listen to Explanation</span>
+                </button>
+                <button type="button" class="btn-audio-stop" onclick="SpeechManager.stop()" title="Stop audio">
+                  ⏹️ <span data-i18n="stopAudio">Stop</span>
+                </button>
+              </div>
               <button id="explainWithAiBtn" class="btn btn-outline">
                 <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4" stroke-linecap="round"/>
                 </svg>
-                Explain with Gemini
+                <span data-i18n="explainWithGemini">Explain with Gemini</span>
               </button>
               <div id="aiAttributionBadgeImpact" class="ai-attribution-pill hidden">
                 <span id="aiModelUsedImpact">Gemini 3.8 Flash</span>
@@ -622,6 +656,14 @@
               <p class="card-caption" id="briefMetaCaption">Synthesized using multi-model Gemini</p>
             </div>
             <div class="header-action-group">
+              <div class="audio-inline-ctrls">
+                <button type="button" class="btn-audio-speak" onclick="SpeechManager.speak(document.getElementById('briefContent').textContent, this)" title="Listen to Action Brief">
+                  🔊 <span class="audio-btn-label" data-i18n="listenToBrief">Listen to Brief</span>
+                </button>
+                <button type="button" class="btn-audio-stop" onclick="SpeechManager.stop()" title="Stop audio">
+                  ⏹️ <span data-i18n="stopAudio">Stop</span>
+                </button>
+              </div>
               <button id="copyBriefBtn" class="btn btn-outline btn-sm">Copy Text</button>
               <div id="aiAttributionBadgeBrief" class="ai-attribution-pill">
                 <span id="aiModelUsedBrief">Gemini 3.8 Flash</span>
@@ -763,6 +805,78 @@
             <button type="submit" class="btn btn-primary">Add Task</button>
           </div>
         </form>
+      </div>
+    <!-- Welcome & How It Works Guide Modal -->
+    <div id="welcomeTourModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle">
+      <div class="modal-card modal-card-lg">
+        <div class="modal-header">
+          <div class="welcome-header-title">
+            <span class="welcome-badge-icon">🛡️</span>
+            <div>
+              <h3 id="welcomeModalTitle" class="modal-title" data-i18n="welcomeTitle">Welcome to VayuShield AI</h3>
+              <p class="modal-caption" data-i18n="welcomeSubtitle">Winter Smog &amp; Air-Pollution Intelligence Platform</p>
+            </div>
+          </div>
+          <button id="closeWelcomeModalBtn" class="btn-close" aria-label="Close dialog">&times;</button>
+        </div>
+
+        <div class="welcome-body">
+          <div class="welcome-hero-banner">
+            <h4 data-i18n="tourHeading">How VayuShield AI Helps Each User &amp; Community:</h4>
+            <p data-i18n="tourDesc">Unlike traditional apps that only say "wear a mask", VayuShield connects real atmospheric sensors to actionable household and community clean-air solutions.</p>
+          </div>
+
+          <div class="welcome-steps-grid">
+            <div class="welcome-step-card">
+              <div class="step-num-badge">1</div>
+              <div class="step-card-text">
+                <h5 data-i18n="step1Title">📡 1. Air Pulse (Real-Time AQI)</h5>
+                <p data-i18n="step1Desc">Pick your city from the top dropdown to see official CPCB ground measurements, 24-hour forecasts, and inversion alerts.</p>
+              </div>
+            </div>
+
+            <div class="welcome-step-card">
+              <div class="step-num-badge">2</div>
+              <div class="step-card-text">
+                <h5 data-i18n="step2Title">🏠 2. Home Shield (Family Protection)</h5>
+                <p data-i18n="step2Desc">Calculate your room air purifier CADR requirement and receive a personalized 24-hour schedule tailored to your family.</p>
+              </div>
+            </div>
+
+            <div class="welcome-step-card">
+              <div class="step-num-badge">3</div>
+              <div class="step-card-text">
+                <h5 data-i18n="step3Title">⚗️ 3. Impact Lab (Choice Simulator)</h5>
+                <p data-i18n="step3Desc">Simulate daily habits (metro transit, carpooling, LPG cooking) to see exactly how much PM2.5, CO2e, and money (₹) you save.</p>
+              </div>
+            </div>
+
+            <div class="welcome-step-card">
+              <div class="step-num-badge">4</div>
+              <div class="step-card-text">
+                <h5 data-i18n="step4Title">🤝 4. Community Action (RWAs)</h5>
+                <p data-i18n="step4Desc">Coordinate society anti-smog drives, track leaf-waste diversion, and synthesize formal 7-day RWA action plans.</p>
+              </div>
+            </div>
+
+            <div class="welcome-step-card">
+              <div class="step-num-badge">5</div>
+              <div class="step-card-text">
+                <h5 data-i18n="step5Title">🔊 5. Audio Accessibility</h5>
+                <p data-i18n="step5Desc">Click the 🔊 'Listen' button on any recommendation or assistant answer to hear it read aloud in English, Hindi, or Punjabi.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick User Identification / Profile -->
+          <div class="welcome-guest-box">
+            <label for="welcomeUserNameInput" class="welcome-label" data-i18n="quickSetupTitle">Set Up Your Profile (Optional):</label>
+            <div class="welcome-input-row">
+              <input type="text" id="welcomeUserNameInput" placeholder="Enter your Name or Housing Society" class="welcome-input">
+              <button type="button" id="welcomeStartBtn" class="btn btn-primary" data-i18n="startExploringBtn">Start Exploring 🚀</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 

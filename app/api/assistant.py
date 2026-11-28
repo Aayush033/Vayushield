@@ -36,8 +36,14 @@ async def chat_with_assistant(req: AssistantChatRequest) -> AIGeneratedContent:
     tab_context = tab_descriptions.get(req.context_tab, "General environmental inquiry.")
 
     lang_instructions = {
-        "hi": "Respond in clear, natural Hindi (हिन्दी).",
-        "pa": "Respond in clear, natural Punjabi (ਪੰਜਾਬੀ).",
+        "hi": (
+            "CRITICAL LANGUAGE RULE: The user selected Hindi (हिन्दी). You MUST respond ENTIRELY in fluent, clear Hindi using Devanagari script. "
+            "Do NOT write in English. All explanations, tips, bullet points, greetings, and advisories must be in Hindi."
+        ),
+        "pa": (
+            "CRITICAL LANGUAGE RULE: The user selected Punjabi (ਪੰਜਾਬੀ). You MUST respond ENTIRELY in fluent, clear Punjabi using Gurmukhi script. "
+            "Do NOT write in English. All explanations, tips, bullet points, greetings, and advisories must be in Punjabi."
+        ),
         "en": "Respond in clear English.",
     }.get(req.language, "Respond in clear English.")
 

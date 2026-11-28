@@ -61,22 +61,375 @@ function escapeHtml(text) {
     .replace(/'/g, '&#039;');
 }
 
+function formatInlineMarkdown(text) {
+  if (!text) return '';
+  return text
+    // Replace LaTeX math notation like $\text{PM}_{2.5}$ with readable subscript
+    .replace(/\$\\text\{PM\}_\{2\.5\}\$/gi, 'PM<sub>2.5</sub>')
+    .replace(/\$\\text\{PM\}_\{10\}\$/gi, 'PM<sub>10</sub>')
+    .replace(/\$\\text\{CO\}_2\\text\{e\}\$/gi, 'CO<sub>2</sub>e')
+    .replace(/\$\\text\{CO\}_2\$/gi, 'CO<sub>2</sub>')
+    .replace(/\$([^\$]+)\$/g, '$1')
+    // Bold: **text** or __text__
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/__(.+?)__/g, '<strong>$1</strong>')
+    // Italic: *text* (when surrounded by spaces or punctuation, not asterisks)
+    .replace(/(^|\s)\*([^\*\s][^\*]*?[^\*\s])\*(\s|[.,!?:;]|$)/g, '$1<em>$2</em>$3')
+    // Inline code: `code`
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    // Clean any stray asterisks left alone
+    .replace(/(^|\s)\*(\s|$)/g, '$1•$2');
+}
+
 function renderSimpleMarkdown(md) {
   if (!md) return '';
-  // MUST escape HTML first to prevent XSS from model responses
-  const escaped = escapeHtml(md);
-  let html = escaped
-    .replace(/^### (.*$)/gim, '<h4>$1</h4>')
-    .replace(/^## (.*$)/gim, '<h3>$1</h3>')
-    .replace(/^# (.*$)/gim, '<h2>$1</h2>')
-    .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
-    .replace(/\*(.*?)\*/gim, '<em>$1</em>')
-    .replace(/\n\n/gim, '</p><p>')
-    .replace(/\n- (.*$)/gim, '<li>$1</li>');
 
-  // Wrap lists
-  html = html.replace(/(<li>.*<\/li>)/gim, '<ul>$1</ul>');
-  return '<p>' + html + '</p>';
+  // 1. Pre-process text: normalize linebreaks
+  let text = String(md).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+  // Convert inline bullet separators like "text. * Next Point:" to newlines
+  text = text.replace(/([.?!;:])\s*\*\s+([A-Z\u0900-\u097F\u0A00-\u0A7F])/g, '$1\n* $2');
+
+  // 2. Escape raw HTML tags for XSS protection
+  const safe = escapeHtml(text);
+
+  // 3. Process line by line
+  const lines = safe.split('\n');
+  const htmlOut = [];
+  let inList = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const rawLine = lines[i];
+    const trimmed = rawLine.trim();
+
+    if (!trimmed) {
+      if (inList) {
+        htmlOut.push('</ul>');
+        inList = false;
+      }
+      continue;
+    }
+
+    // Horizontal rule
+    if (trimmed === '---' || trimmed === '***' || trimmed === '___') {
+      if (inList) { htmlOut.push('</ul>'); inList = false; }
+      htmlOut.push('<hr class="markdown-hr">');
+      continue;
+    }
+
+    // Headings
+    if (trimmed.startsWith('#### ')) {
+      if (inList) { htmlOut.push('</ul>'); inList = false; }
+      htmlOut.push(`<h5 class="markdown-h5">${formatInlineMarkdown(trimmed.slice(5))}</h5>`);
+      continue;
+    }
+    if (trimmed.startsWith('### ')) {
+      if (inList) { htmlOut.push('</ul>'); inList = false; }
+      htmlOut.push(`<h4 class="markdown-h4">${formatInlineMarkdown(trimmed.slice(4))}</h4>`);
+      continue;
+    }
+    if (trimmed.startsWith('## ')) {
+      if (inList) { htmlOut.push('</ul>'); inList = false; }
+      htmlOut.push(`<h3 class="markdown-h3">${formatInlineMarkdown(trimmed.slice(3))}</h3>`);
+      continue;
+    }
+    if (trimmed.startsWith('# ')) {
+      if (inList) { htmlOut.push('</ul>'); inList = false; }
+      htmlOut.push(`<h3 class="markdown-h3">${formatInlineMarkdown(trimmed.slice(2))}</h3>`);
+      continue;
+    }
+
+    // Blockquote (&gt;)
+    if (trimmed.startsWith('&gt; ')) {
+      if (inList) { htmlOut.push('</ul>'); inList = false; }
+      htmlOut.push(`<blockquote class="markdown-quote">${formatInlineMarkdown(trimmed.slice(5))}</blockquote>`);
+      continue;
+    }
+
+    // Bullet lists: starts with * , - , • 
+    const bulletMatch = trimmed.match(/^(\*|-|•)\s+(.*)$/);
+    if (bulletMatch) {
+      if (!inList) {
+        htmlOut.push('<ul class="markdown-list">');
+        inList = true;
+      }
+      htmlOut.push(`<li>${formatInlineMarkdown(bulletMatch[2])}</li>`);
+      continue;
+    }
+
+    // Numbered list items
+    const numMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
+    if (numMatch) {
+      if (inList) { htmlOut.push('</ul>'); inList = false; }
+      htmlOut.push(`<div class="markdown-step"><span class="step-badge-num">${numMatch[1]}.</span> <span class="step-text">${formatInlineMarkdown(numMatch[2])}</span></div>`);
+      continue;
+    }
+
+    // Standard paragraph
+    if (inList) {
+      htmlOut.push('</ul>');
+      inList = false;
+    }
+
+    htmlOut.push(`<p>${formatInlineMarkdown(trimmed)}</p>`);
+  }
+
+  if (inList) {
+    htmlOut.push('</ul>');
+  }
+
+  return htmlOut.join('');
+}
+
+// ===================================================================
+// AUDIO ACCESSIBILITY & TEXT-TO-SPEECH (SPEECH SYNTHESIS)
+// ===================================================================
+const SpeechManager = {
+  currentUtterance: null,
+  activeButton: null,
+
+  speak(text, buttonElement) {
+    if (!('speechSynthesis' in window)) {
+      alert('Text-to-speech audio is not supported in this browser.');
+      return;
+    }
+
+    // Toggle stop if clicking active speaking button
+    if (window.speechSynthesis.speaking && this.activeButton === buttonElement) {
+      this.stop();
+      return;
+    }
+
+    this.stop();
+
+    // Strip HTML and symbols for clean spoken narrative
+    const cleanText = String(text || '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/[*#_~`>•\\]/g, ' ')
+      .replace(/PM2\.5/gi, 'PM 2.5')
+      .replace(/PM10/gi, 'PM 10')
+      .replace(/CO2e/gi, 'C O 2 equivalent')
+      .replace(/µg\/m³/gi, 'micrograms per cubic meter')
+      .replace(/m³\/h/gi, 'cubic meters per hour')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (!cleanText) return;
+
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    this.currentUtterance = utterance;
+    this.activeButton = buttonElement;
+
+    // Detect language code
+    const lang = state.language || 'en';
+    if (lang === 'hi') {
+      utterance.lang = 'hi-IN';
+    } else if (lang === 'pa') {
+      utterance.lang = 'pa-IN';
+    } else {
+      utterance.lang = 'en-IN';
+    }
+
+    // Assign appropriate voice if browser has voices loaded
+    const voices = window.speechSynthesis.getVoices();
+    if (voices && voices.length > 0) {
+      const match = voices.find(v => v.lang && (v.lang.startsWith(utterance.lang) || v.lang.includes(lang)));
+      if (match) utterance.voice = match;
+    }
+
+    utterance.rate = 0.95; // Clear and measured pace
+
+    if (buttonElement) {
+      buttonElement.classList.add('audio-playing');
+      const label = buttonElement.querySelector('.audio-btn-label');
+      if (label) {
+        label.textContent = (I18N[lang] || I18N.en).stopAudio || 'Stop';
+      }
+    }
+
+    utterance.onend = () => this.resetButton();
+    utterance.onerror = () => this.resetButton();
+
+    window.speechSynthesis.speak(utterance);
+  },
+
+  stop() {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    this.resetButton();
+  },
+
+  resetButton() {
+    if (this.activeButton) {
+      this.activeButton.classList.remove('audio-playing');
+      const label = this.activeButton.querySelector('.audio-btn-label');
+      if (label) {
+        const lang = state.language || 'en';
+        label.textContent = (I18N[lang] || I18N.en).listenAudio || 'Listen';
+      }
+      this.activeButton = null;
+    }
+    this.currentUtterance = null;
+  }
+};
+
+// ===================================================================
+// I18N MULTI-LINGUAL DICTIONARIES (ENGLISH, HINDI, PUNJABI)
+// ===================================================================
+const I18N = {
+  en: {
+    appTitle: "VayuShield AI",
+    appTagline: "Understand Your Air. Protect Your Home. Change Your Neighbourhood.",
+    appTourBtn: "App Guide",
+    tabAirPulse: "1. AIR PULSE",
+    tabHomeShield: "2. HOME SHIELD",
+    tabImpactLab: "3. IMPACT LAB",
+    tabCommunityAction: "4. COMMUNITY ACTION",
+    assistantBtn: "AI Assistant",
+    listenAudio: "Listen",
+    stopAudio: "Stop",
+    recalculateImpact: "Recalculate Impact",
+    saveScenario: "Save Scenario",
+    explainWithGemini: "Explain with Gemini",
+    updateAirShieldPlan: "Update AirShield Plan",
+    revokeClearProfile: "Revoke & Clear Profile",
+    advisoryTitle: "General Precautionary Health Guidance",
+    routineTitle: "Personalized 24-Hour AirShield Routine",
+    welcomeTitle: "Welcome to VayuShield AI",
+    welcomeSubtitle: "Winter Smog & Air-Pollution Intelligence Platform",
+    tourHeading: "How VayuShield AI Helps Each User & Community:",
+    tourDesc: "Unlike traditional apps that only say 'wear a mask', VayuShield connects real atmospheric sensors to actionable household and community clean-air solutions.",
+    step1Title: "📡 1. Air Pulse (Real-Time AQI)",
+    step1Desc: "Pick your city from the top dropdown to see official CPCB ground measurements, 24-hour forecasts, and inversion alerts.",
+    step2Title: "🏠 2. Home Shield (Family Protection)",
+    step2Desc: "Calculate your room air purifier CADR requirement and receive a personalized 24-hour schedule tailored to your family.",
+    step3Title: "⚗️ 3. Impact Lab (Choice Simulator)",
+    step3Desc: "Simulate daily habits (metro transit, carpooling, LPG cooking) to see exactly how much PM2.5, CO2e, and money (₹) you save.",
+    step4Title: "🤝 4. Community Action (RWAs)",
+    step4Desc: "Coordinate society anti-smog drives, track leaf-waste diversion, and synthesize formal 7-day RWA action plans.",
+    step5Title: "🔊 5. Audio Accessibility",
+    step5Desc: "Click the 🔊 'Listen' button on any recommendation or assistant answer to hear it read aloud in English, Hindi, or Punjabi.",
+    quickSetupTitle: "Set Up Your Profile (Optional):",
+    startExploringBtn: "Start Exploring 🚀",
+    listenToPlan: "Listen to Plan",
+    listenToExplanation: "Listen to Explanation",
+    listenToBrief: "Listen to Action Brief"
+  },
+  hi: {
+    appTitle: "वायुशील्ड AI",
+    appTagline: "अपनी हवा को समझें। अपने घर को सुरक्षित रखें। अपने पड़ोस को बदलें।",
+    appTourBtn: "ऐप गाइड",
+    tabAirPulse: "1. वायु पल्स (AQI)",
+    tabHomeShield: "2. होम शील्ड",
+    tabImpactLab: "3. इम्पैक्ट लैब",
+    tabCommunityAction: "4. समुदाय एक्शन",
+    assistantBtn: "AI सहायक",
+    listenAudio: "सुनें",
+    stopAudio: "रोकें",
+    recalculateImpact: "प्रभाव की गणना करें",
+    saveScenario: "परिदृश्य सहेजें",
+    explainWithGemini: "Gemini से समझें",
+    updateAirShieldPlan: "योजना अपडेट करें",
+    revokeClearProfile: "प्रोफ़ाइल साफ़ करें",
+    advisoryTitle: "सामान्य निवारक स्वास्थ्य सलाह",
+    routineTitle: "व्यक्तिगत 24-घंटे एयरशील्ड दिनचर्या",
+    welcomeTitle: "वायुशील्ड AI में आपका स्वागत है",
+    welcomeSubtitle: "सर्दियों के स्मॉग और वायु प्रदूषण से सुरक्षा का इंटेलिजेंस प्लेटफॉर्म",
+    tourHeading: "वायुशील्ड AI आपकी और आपके समुदाय की कैसे मदद करता है:",
+    tourDesc: "पारंपरिक ऐप्स केवल 'मास्क पहनें' कहते हैं; वायुशील्ड वास्तविक वायु गुणवत्ता डेटा को व्यक्तिगत सुरक्षा और सामुदायिक समाधानों से जोड़ता है।",
+    step1Title: "📡 1. वायु पल्स (लाइव AQI)",
+    step1Desc: "ऊपर दिए गए ड्रॉपडाउन से अपना शहर चुनें और CPCB सरकारी सेंसर और 24-घंटे का वायु गुणवत्ता पूर्वानुमान देखें।",
+    step2Title: "🏠 2. होम शील्ड (पारिवारिक सुरक्षा)",
+    step2Desc: "अपने कमरे के अनुसार एयर प्यूरीफायर की क्षमता (CADR) मापें और 24-घंटे का व्यक्तिगत वेंटिलेशन टाइमलाइन प्राप्त करें।",
+    step3Title: "⚗️ 3. इम्पैक्ट लैब (बचत सिम्युलेटर)",
+    step3Desc: "कारपूल, मेट्रो या स्वच्छ ईंधन चुनकर देखें कि आप हर महीने कितना प्रदूषण (PM2.5, CO2) रोकते हैं और कितने रुपये (₹) बचाते हैं।",
+    step4Title: "🤝 4. समुदाय एक्शन (सोसायटी व RWA)",
+    step4Desc: "अपनी हाउसिंग सोसायटी जोड़ें, पत्तियां जलाने से रोकें और AI से 7-दिवसीय स्वच्छ-हवा कार्ययोजना (Action Brief) बनाएं।",
+    step5Title: "🔊 5. ऑडियो सहायता (सुनने की सुविधा)",
+    step5Desc: "जो लोग पढ़ नहीं सकते, वे किसी भी सुझाव के पास 🔊 'सुनें' बटन दबाकर पूरी सलाह हिंदी या पंजाबी में सुन सकते हैं।",
+    quickSetupTitle: "अपनी प्रोफ़ाइल दर्ज करें (वैकल्पिक):",
+    startExploringBtn: "शुरू करें 🚀",
+    listenToPlan: "योजना सुनें",
+    listenToExplanation: "व्याख्या सुनें",
+    listenToBrief: "कार्ययोजना सुनें"
+  },
+  pa: {
+    appTitle: "ਵਾਯੂਸ਼ੀਲਡ AI",
+    appTagline: "ਆਪਣੀ ਹਵਾ ਨੂੰ ਸਮਝੋ। ਆਪਣੇ ਘਰ ਦੀ ਰੱਖਿਆ ਕਰੋ। ਆਪਣੇ ਆਂਢ-ਗੁਆਂਢ ਨੂੰ ਬਦਲੋ।",
+    appTourBtn: "ਐਪ ਗਾਈਡ",
+    tabAirPulse: "1. ਏਅਰ ਪਲਸ (AQI)",
+    tabHomeShield: "2. ਹੋਮ ਸ਼ੀਲਡ",
+    tabImpactLab: "3. ਇੰਪੈਕਟ ਲੈਬ",
+    tabCommunityAction: "4. ਕਮਿਊਨਿਟੀ ਐਕਸ਼ਨ",
+    assistantBtn: "AI ਸਹਾਇਕ",
+    listenAudio: "ਸੁਣੋ",
+    stopAudio: "ਰੋਕੋ",
+    recalculateImpact: "ਪ੍ਰਭਾਵ ਦੀ ਗਣਨਾ ਕਰੋ",
+    saveScenario: "ਦ੍ਰਿਸ਼ ਸੰਭਾਲੋ",
+    explainWithGemini: "Gemini ਨਾਲ ਸਮਝੋ",
+    updateAirShieldPlan: "ਯੋਜਨਾ ਅਪਡੇਟ ਕਰੋ",
+    revokeClearProfile: "ਪ੍ਰੋਫਾਈਲ ਸਾਫ਼ ਕਰੋ",
+    advisoryTitle: "ਆਮ ਸਾਵਧਾਨੀ ਸਿਹਤ ਸਲਾਹ",
+    routineTitle: "ਨਿੱਜੀ 24-ਘੰਟੇ ਏਅਰਸ਼ੀਲਡ ਰੁਟੀਨ",
+    welcomeTitle: "ਵਾਯੂਸ਼ੀਲਡ AI ਵਿੱਚ ਤੁਹਾਡਾ ਸੁਆਗਤ ਹੈ",
+    welcomeSubtitle: "ਸਰਦੀਆਂ ਦੇ ਧੂੰਏਂ ਅਤੇ ਹਵਾ ਪ੍ਰਦੂਸ਼ਣ ਤੋਂ ਸੁਰੱਖਿਆ ਦਾ ਪਲੇਟਫਾਰਮ",
+    tourHeading: "ਵਾਯੂਸ਼ੀਲਡ AI ਤੁਹਾਡੀ ਅਤੇ ਤੁਹਾਡੇ ਭਾਈਚਾਰੇ ਦੀ ਕਿਵੇਂ ਮਦਦ ਕਰਦਾ ਹੈ:",
+    tourDesc: "ਆਮ ਐਪਸ ਸਿਰਫ਼ 'ਮਾਸਕ ਪਾਓ' ਕਹਿੰਦੀਆਂ ਹਨ; ਵਾਯੂਸ਼ੀਲਡ ਅਸਲ ਹਵਾ ਗੁਣਵੱਤਾ ਡਾਟਾ ਨੂੰ ਨਿੱਜੀ ਸੁਰੱਖਿਆ ਅਤੇ ਸਾਂਝੇ ਹੱਲਾਂ ਨਾਲ ਜੋੜਦਾ ਹੈ।",
+    step1Title: "📡 1. ਏਅਰ ਪਲਸ (ਲਾਈਵ AQI)",
+    step1Desc: "ਉੱਪਰ ਦਿੱਤੇ ਡ੍ਰੌਪਡਾਊਨ ਤੋਂ ਆਪਣਾ ਸ਼ਹਿਰ ਚੁਣੋ ਅਤੇ CPCB ਸਰਕਾਰੀ ਸੈਂਸਰ ਅਤੇ 24-ਘੰਟੇ ਦੀ ਹਵਾ ਗੁਣਵੱਤਾ ਪੂਰਵ ਅਨੁਮਾਨ ਦੇਖੋ।",
+    step2Title: "🏠 2. ਹੋਮ ਸ਼ੀਲਡ (ਪਰਿਵਾਰਕ ਸੁਰੱਖਿਆ)",
+    step2Desc: "ਆਪਣੇ ਕਮਰੇ ਅਨੁਸਾਰ ਏਅਰ ਪਿਊਰੀਫਾਇਰ ਦੀ ਸਮਰੱਥਾ (CADR) ਮਾਪੋ ਅਤੇ 24-ਘੰਟੇ ਦਾ ਨਿੱਜੀ ਹਵਾਦਾਰੀ ਰੁਟੀਨ ਪ੍ਰਾਪਤ ਕਰੋ।",
+    step3Title: "⚗️ 3. ਇੰਪੈਕਟ ਲੈਬ (ਬੱਚਤ ਸਿਮੂਲੇਟਰ)",
+    step3Desc: "ਕਾਰਪੂਲਿੰਗ, ਮੈਟਰੋ ਜਾਂ ਸਾਫ਼ ਈਂਧਨ ਚੁਣ ਕੇ ਦੇਖੋ ਕਿ ਤੁਸੀਂ ਹਰ ਮਹੀਨੇ ਕਿੰਨਾ ਪ੍ਰਦੂਸ਼ਣ ਰੋਕਦੇ ਹੋ ਅਤੇ ਕਿੰਨੇ ਰੁਪਏ (₹) ਬਚਾਉਂਦੇ ਹੋ।",
+    step4Title: "🤝 4. ਕਮਿਊਨਿਟੀ ਐਕਸ਼ਨ (ਸੋਸਾਇਟੀਆਂ)",
+    step4Desc: "ਆਪਣੀ ਰਿਹਾਇਸ਼ੀ ਸੁਸਾਇਟੀ ਜੋੜੋ, ਪੱਤੇ ਸਾੜਨ ਤੋਂ ਰੋਕੋ ਅਤੇ AI ਨਾਲ 7-ਦਿਨਾਂ ਦੀ ਸਵੱਛ-ਹਵਾ ਕਾਰਜਯੋਜਨਾ ਬਣਾਓ।",
+    step5Title: "🔊 5. ਆਡੀਓ ਸਹਾਇਤਾ (ਸੁਣਨ ਦੀ ਸਹੂਲਤ)",
+    step5Desc: "ਜਿਹੜੇ ਲੋਕ ਪੜ੍ਹ ਨਹੀਂ ਸਕਦੇ, ਉਹ ਕਿਸੇ ਵੀ ਸਲਾਹ ਦੇ ਕੋਲ 🔊 'ਸੁਣੋ' ਬਟਨ ਦਬਾ ਕੇ ਪੂਰੀ ਸਲਾਹ ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਵਿੱਚ ਸੁਣ ਸਕਦੇ ਹਨ।",
+    quickSetupTitle: "ਆਪਣੀ ਪ੍ਰੋਫਾਈਲ ਦਰਜ ਕਰੋ (ਵਿਕਲਪਿਕ):",
+    startExploringBtn: "ਸ਼ੁਰੂ ਕਰੋ 🚀",
+    listenToPlan: "ਯੋਜਨਾ ਸੁਣੋ",
+    listenToExplanation: "ਵਿਆਖਿਆ ਸੁਣੋ",
+    listenToBrief: "ਕਾਰਜਯੋਜਨਾ ਸੁਣੋ"
+  }
+};
+
+function applyLanguage(lang) {
+  state.language = lang || 'en';
+  const dict = I18N[state.language] || I18N.en;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) {
+      el.textContent = dict[key];
+    }
+  });
+
+  const tagline = document.querySelector('.brand-tagline');
+  if (tagline && dict.appTagline) {
+    tagline.textContent = dict.appTagline;
+  }
+}
+
+function openWelcomeModal() {
+  const modal = document.getElementById('welcomeTourModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden', 'false');
+    const overlay = document.getElementById('drawerOverlay');
+    if (overlay) overlay.classList.add('active');
+  }
+}
+
+function closeWelcomeModal() {
+  const modal = document.getElementById('welcomeTourModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden', 'true');
+    const overlay = document.getElementById('drawerOverlay');
+    if (overlay) overlay.classList.remove('active');
+    try { localStorage.setItem('vayushield_tour_seen', 'true'); } catch (e) {}
+  }
 }
 
 // Initialization on DOM Content Loaded
@@ -84,11 +437,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Acquire server-issued session before any API calls
   await fetchServerSessionId();
   initEventListeners();
+  applyLanguage(state.language);
   await loadCities();
   loadAirQuality(state.city);
   loadHouseholdProfile();
   loadImpactSwaps();
   loadCommunityGroups();
+
+  // Show App Guide on first visit
+  try {
+    if (!localStorage.getItem('vayushield_tour_seen')) {
+      openWelcomeModal();
+    }
+  } catch (e) {}
 });
 
 async function loadCities() {
@@ -162,7 +523,34 @@ function initEventListeners() {
   const langSelect = document.getElementById('langSelect');
   langSelect.addEventListener('change', (e) => {
     state.language = e.target.value;
+    applyLanguage(state.language);
+    updateAssistantContext();
+    if (state.activeTab === 'home_shield') {
+      loadHouseholdProfile();
+    }
   });
+
+  // App Guide / Welcome Modal Listeners
+  const openTourBtn = document.getElementById('openWelcomeTourBtn');
+  if (openTourBtn) {
+    openTourBtn.addEventListener('click', () => openWelcomeModal());
+  }
+
+  const closeTourBtn = document.getElementById('closeWelcomeModalBtn');
+  if (closeTourBtn) {
+    closeTourBtn.addEventListener('click', () => closeWelcomeModal());
+  }
+
+  const welcomeStartBtn = document.getElementById('welcomeStartBtn');
+  if (welcomeStartBtn) {
+    welcomeStartBtn.addEventListener('click', () => {
+      const nameInput = document.getElementById('welcomeUserNameInput');
+      if (nameInput && nameInput.value.trim()) {
+        try { localStorage.setItem('vayushield_user_name', nameInput.value.trim()); } catch (e) {}
+      }
+      closeWelcomeModal();
+    });
+  }
 
   // AI Assistant Drawer
   const openAssistantBtn = document.getElementById('openAssistantBtn');
@@ -1402,7 +1790,13 @@ async function handleAssistantSubmit(e) {
     const fallbackPill = data.metadata.fallback_used ? ' · Fallback used' : '';
     thinkingEl.innerHTML = `
       <div class="message-bubble">${renderSimpleMarkdown(data.content)}</div>
-      <div class="attribution-tag">${escapeHtml(data.metadata.model_used)} · ${(data.metadata.latency_ms / 1000).toFixed(2)}s${fallbackPill}</div>
+      <div class="message-footer-row">
+        <div class="attribution-tag">${escapeHtml(data.metadata.model_used)} · ${(data.metadata.latency_ms / 1000).toFixed(2)}s${fallbackPill}</div>
+        <div class="message-audio-controls">
+          <button type="button" class="btn-audio-speak" onclick="SpeechManager.speak(this.closest('.chat-message').querySelector('.message-bubble').textContent, this)" title="Listen to this message">🔊 <span class="audio-btn-label">${(I18N[state.language] || I18N.en).listenAudio || 'Listen'}</span></button>
+          <button type="button" class="btn-audio-stop" onclick="SpeechManager.stop()" title="Stop audio">⏹️ ${(I18N[state.language] || I18N.en).stopAudio || 'Stop'}</button>
+        </div>
+      </div>
     `;
 
   } catch (err) {
