@@ -7,7 +7,7 @@
 const state = {
   city: 'Delhi',
   language: 'en',
-  activeTab: 'air_pulse',
+  activeTab: 'home',
   csrfToken: null,
   airQuality: null,
   forecast: [],
@@ -282,6 +282,7 @@ const I18N = {
     appTitle: "VayuShield AI",
     appTagline: "Understand Your Air. Protect Your Home. Change Your Neighbourhood.",
     appTourBtn: "App Guide",
+    tabHome: "HOME",
     tabAirPulse: "1. AIR PULSE",
     tabHomeShield: "2. HOME SHIELD",
     tabImpactLab: "3. IMPACT LAB",
@@ -289,6 +290,15 @@ const I18N = {
     assistantBtn: "AI Assistant",
     listenAudio: "Listen",
     stopAudio: "Stop",
+    homeBadge: "AI-Powered Clean Air Intelligence Platform",
+    homeHeroTitle: "Breathe Safer. Protect Your Home. Empower Your Community.",
+    homeHeroSubtitle: "VayuShield AI transforms raw Indian CPCB ground telemetry into personalized indoor protection, scientific habit swaps, and community clean-air action.",
+    homeCheckAqiBtn: "Check Live AQI",
+    homeExploreAirPulseBtn: "Air Pulse Telemetry",
+    homeSetupShieldBtn: "Home Shield Setup",
+    homeAskAiBtn: "Ask AI Assistant",
+    quickCheckerTitle: "Check Live Air Quality In 1-Click",
+    quickCheckerDesc: "Click any city or choose from the dropdown to instantly view official CPCB ground metrics and health safety guidance.",
     recalculateImpact: "Recalculate Impact",
     saveScenario: "Save Scenario",
     explainWithGemini: "Explain with Gemini",
@@ -320,6 +330,7 @@ const I18N = {
     appTitle: "वायुशील्ड AI",
     appTagline: "अपनी हवा को समझें। अपने घर को सुरक्षित रखें। अपने पड़ोस को बदलें।",
     appTourBtn: "ऐप गाइड",
+    tabHome: "होम",
     tabAirPulse: "1. वायु पल्स (AQI)",
     tabHomeShield: "2. होम शील्ड",
     tabImpactLab: "3. इम्पैक्ट लैब",
@@ -327,6 +338,15 @@ const I18N = {
     assistantBtn: "AI सहायक",
     listenAudio: "सुनें",
     stopAudio: "रोकें",
+    homeBadge: "AI-संचालित स्वच्छ वायु इंटेलिजेंस प्लेटफॉर्म",
+    homeHeroTitle: "सुरक्षित सांस लें। अपने घर की रक्षा करें। अपने समुदाय को सशक्त बनाएं।",
+    homeHeroSubtitle: "वायुशील्ड AI भारतीय CPCB सरकारी ग्राउंड डेटा को व्यक्तिगत घरेलू सुरक्षा, आदतों में सुधार और सामुदायिक स्वच्छ-हवा एक्शन में बदलता है।",
+    homeCheckAqiBtn: "लाइव AQI जांचें",
+    homeExploreAirPulseBtn: "वायु पल्स टेलीमेट्री",
+    homeSetupShieldBtn: "होम शील्ड सेटअप",
+    homeAskAiBtn: "AI से पूछें",
+    quickCheckerTitle: "1-क्लिक में लाइव वायु गुणवत्ता जांचें",
+    quickCheckerDesc: "किसी भी शहर पर क्लिक करें या ड्रॉपडाउन से चुनें और तुरंत आधिकारिक CPCB रीडिंग और स्वास्थ्य सुरक्षा सलाह देखें।",
     recalculateImpact: "प्रभाव की गणना करें",
     saveScenario: "परिदृश्य सहेजें",
     explainWithGemini: "Gemini से समझें",
@@ -358,6 +378,7 @@ const I18N = {
     appTitle: "ਵਾਯੂਸ਼ੀਲਡ AI",
     appTagline: "ਆਪਣੀ ਹਵਾ ਨੂੰ ਸਮਝੋ। ਆਪਣੇ ਘਰ ਦੀ ਰੱਖਿਆ ਕਰੋ। ਆਪਣੇ ਆਂਢ-ਗੁਆਂਢ ਨੂੰ ਬਦਲੋ।",
     appTourBtn: "ਐਪ ਗਾਈਡ",
+    tabHome: "ਹੋਮ",
     tabAirPulse: "1. ਏਅਰ ਪਲਸ (AQI)",
     tabHomeShield: "2. ਹੋਮ ਸ਼ੀਲਡ",
     tabImpactLab: "3. ਇੰਪੈਕਟ ਲੈਬ",
@@ -365,6 +386,15 @@ const I18N = {
     assistantBtn: "AI ਸਹਾਇਕ",
     listenAudio: "ਸੁਣੋ",
     stopAudio: "ਰੋਕੋ",
+    homeBadge: "AI-ਸੰਚਾਲਿਤ ਸਵੱਛ ਹਵਾ ਇੰਟੈਲੀਜੈਂਸ ਪਲੇਟਫਾਰਮ",
+    homeHeroTitle: "ਸੁਰੱਖਿਅਤ ਸਾਹ ਲਓ। ਆਪਣੇ ਘਰ ਦੀ ਰਾਖੀ ਕਰੋ। ਆਪਣੇ ਭਾਈਚਾਰੇ ਨੂੰ ਮਜ਼ਬੂਤ ਕਰੋ।",
+    homeHeroSubtitle: "ਵਾਯੂਸ਼ੀਲਡ AI ਭਾਰਤੀ CPCB ਜ਼ਮੀਨੀ ਡਾਟਾ ਨੂੰ ਨਿੱਜੀ ਘਰੇਲੂ ਸੁਰੱਖਿਆ, ਵਿਗਿਆਨਕ ਸੁਧਾਰਾਂ ਅਤੇ ਭਾਈਚਾਰਕ ਸਵੱਛ ਹਵਾ ਕਾਰਜ ਵਿੱਚ ਬਦਲਦਾ ਹੈ।",
+    homeCheckAqiBtn: "ਲਾਈਵ AQI ਜਾਂਚੋ",
+    homeExploreAirPulseBtn: "ਏਅਰ ਪਲਸ ਡਾਟਾ",
+    homeSetupShieldBtn: "ਹੋਮ ਸ਼ੀਲਡ ਸੈੱਟਅੱਪ",
+    homeAskAiBtn: "AI ਤੋਂ ਪੁੱਛੋ",
+    quickCheckerTitle: "1-ਕਲਿੱਕ ਵਿੱਚ ਲਾਈਵ ਹਵਾ ਗੁਣਵੱਤਾ ਜਾਂਚੋ",
+    quickCheckerDesc: "ਕਿਸੇ ਵੀ ਸ਼ਹਿਰ 'ਤੇ ਕਲਿੱਕ ਕਰੋ ਅਤੇ ਤੁਰੰਤ ਅਧਿਕਾਰਤ CPCB ਰੀਡਿੰਗ ਅਤੇ ਸਿਹਤ ਸੁਰੱਖਿਆ ਸਲਾਹ ਦੇਖੋ।",
     recalculateImpact: "ਪ੍ਰਭਾਵ ਦੀ ਗਣਨਾ ਕਰੋ",
     saveScenario: "ਦ੍ਰਿਸ਼ ਸੰਭਾਲੋ",
     explainWithGemini: "Gemini ਨਾਲ ਸਮਝੋ",
@@ -432,25 +462,109 @@ function closeWelcomeModal() {
   }
 }
 
-// Initialization on DOM Content Loaded
-document.addEventListener('DOMContentLoaded', async () => {
-  // Acquire server-issued session before any API calls
-  await fetchServerSessionId();
+// Initialization on DOM Content Loaded (Instant, Non-blocking)
+document.addEventListener('DOMContentLoaded', () => {
   initEventListeners();
+  initHomePage();
   applyLanguage(state.language);
-  await loadCities();
+
+  // Non-blocking asynchronous data loads (concurrent, fast initial display)
+  fetchServerSessionId();
+  loadCities();
   loadAirQuality(state.city);
   loadHouseholdProfile();
   loadImpactSwaps();
   loadCommunityGroups();
-
-  // Show App Guide on first visit
-  try {
-    if (!localStorage.getItem('vayushield_tour_seen')) {
-      openWelcomeModal();
-    }
-  } catch (e) {}
 });
+
+// ===================================================================
+// HOME PORTAL & QUICK CHECKER LOGIC
+// ===================================================================
+function initHomePage() {
+  document.querySelectorAll('.city-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      const city = pill.getAttribute('data-city');
+      selectQuickCity(city);
+    });
+  });
+}
+
+function selectQuickCity(cityName) {
+  state.city = cityName;
+  const citySelect = document.getElementById('citySelect');
+  if (citySelect) citySelect.value = cityName;
+  document.querySelectorAll('.city-pill').forEach(pill => {
+    pill.classList.toggle('active', pill.getAttribute('data-city').toLowerCase() === cityName.toLowerCase());
+  });
+  loadAirQuality(cityName);
+  updateAssistantContext();
+}
+
+function renderHomeQuickCheck(data) {
+  const cityLabel = document.getElementById('homeAqiCityLabel');
+  const valEl = document.getElementById('homeAqiVal');
+  const catBadge = document.getElementById('homeAqiCatBadge');
+  const domEl = document.getElementById('homeDominantPollutant');
+  const sourceEl = document.getElementById('homeAqiSource');
+  const healthEl = document.getElementById('homeAqiHealthText');
+
+  if (!data) {
+    if (valEl) valEl.innerText = '--';
+    if (catBadge) catBadge.innerText = 'Unavailable';
+    if (healthEl) healthEl.innerText = 'Air quality telemetry is currently unavailable. Please verify network connection or select another city.';
+    return;
+  }
+
+  if (cityLabel) cityLabel.innerText = `${data.city} (${data.station_name || 'Ground Station'})`;
+  if (valEl) {
+    valEl.innerText = data.aqi !== null ? data.aqi : '--';
+    if (data.category_color) valEl.style.color = data.category_color;
+  }
+  if (catBadge) {
+    catBadge.innerText = data.category || 'Evaluating';
+    if (data.category_color) catBadge.style.backgroundColor = data.category_color;
+  }
+  if (domEl) domEl.innerText = data.dominant_pollutant || 'PM2.5';
+  if (sourceEl) sourceEl.innerText = data.provider || 'CPCB Telemetry';
+  if (healthEl) {
+    healthEl.innerText = data.health_advisory || 'Precautionary guidance based on active air quality observations.';
+  }
+
+  // Sync city pills
+  document.querySelectorAll('.city-pill').forEach(pill => {
+    pill.classList.toggle('active', pill.getAttribute('data-city').toLowerCase() === data.city.toLowerCase());
+  });
+}
+
+function speakHomeHeroOverview(btn) {
+  const lang = state.language || 'en';
+  let speechText = '';
+  if (lang === 'hi') {
+    speechText = "वायुशील्ड एआई में आपका स्वागत है। यह प्लेटफॉर्म आपके शहर के वायु प्रदूषण और स्मॉग की सटीक जानकारी देता है। आप 1-क्लिक में अपने शहर का एक्यूआई देख सकते हैं, अपने घर के लिए एयर प्यूरीफायर और वेंटिलेशन शेड्यूल तय कर सकते हैं, प्रभाव सिम्युलेटर में बचत देख सकते हैं, और अपनी सोसायटी में प्रदूषण विरोधी कदम उठा सकते हैं।";
+  } else if (lang === 'pa') {
+    speechText = "ਵਾਯੂਸ਼ੀਲਡ ਏਆਈ ਵਿੱਚ ਤੁਹਾਡਾ ਸੁਆਗਤ ਹੈ। ਇਹ ਪਲੇਟਫਾਰਮ ਤੁਹਾਡੇ ਸ਼ਹਿਰ ਦੇ ਹਵਾ ਪ੍ਰਦੂਸ਼ਣ ਅਤੇ ਸਮੋਗ ਦੀ ਸਹੀ ਜਾਣਕਾਰੀ ਦਿੰਦਾ ਹੈ। ਤੁਸੀਂ 1-ਕਲਿੱਕ ਵਿੱਚ ਆਪਣੇ ਸ਼ਹਿਰ ਦਾ ਏਕਿਊਆਈ ਦੇਖ ਸਕਦੇ ਹੋ, ਘਰ ਲਈ ਏਅਰ ਪਿਊਰੀਫਾਇਰ ਸੈੱਟ ਕਰ ਸਕਦੇ ਹੋ, ਅਤੇ ਸੁਸਾਇਟੀ ਵਿੱਚ ਪ੍ਰਦੂਸ਼ਣ ਵਿਰੋਧੀ ਕਦਮ ਚੁੱਕ ਸਕਦੇ ਹੋ।";
+  } else {
+    speechText = "Welcome to VayuShield AI, your air pollution and winter smog intelligence platform. You can check live air quality for 17 Indian cities in one click, set up your personalized Home Shield with safe ventilation hours and purifier sizing, calculate emissions saved in Impact Lab, and collaborate with your neighbourhood community.";
+  }
+  SpeechManager.speak(speechText, btn);
+}
+
+function speakHomeAqiStatus(btn) {
+  const city = state.city || 'Delhi';
+  const aqi = state.airQuality ? state.airQuality.aqi : '--';
+  const cat = state.airQuality ? state.airQuality.category : 'Unknown';
+  const healthText = document.getElementById('homeAqiHealthText') ? document.getElementById('homeAqiHealthText').innerText : '';
+  const lang = state.language || 'en';
+  let speechText = '';
+  if (lang === 'hi') {
+    speechText = `${city} में वर्तमान वायु गुणवत्ता सूचकांक यानी एक्यूआई ${aqi} है, जो ${cat} श्रेणी में आता है। स्वास्थ्य सुरक्षा सलाह: ${healthText}`;
+  } else if (lang === 'pa') {
+    speechText = `${city} ਵਿੱਚ ਮੌਜੂਦਾ ਹਵਾ ਗੁਣਵੱਤਾ ਸੂਚਕਾਂਕ ਯਾਨੀ ਏਕਿਊਆਈ ${aqi} ਹੈ, ਜੋ ਕਿ ${cat} ਸ਼੍ਰੇਣੀ ਵਿੱਚ ਆਉਂਦਾ ਹੈ। ਸਿਹਤ ਸੁਰੱਖਿਆ ਸਲਾਹ: ${healthText}`;
+  } else {
+    speechText = `The current Air Quality Index for ${city} is ${aqi}, categorized as ${cat}. Immediate guidance: ${healthText}`;
+  }
+  SpeechManager.speak(speechText, btn);
+}
 
 async function loadCities() {
   try {
@@ -661,6 +775,7 @@ function switchTab(tabId) {
   });
 
   const targetPanel = document.getElementById(
+    tabId === 'home' ? 'panelHome' :
     tabId === 'air_pulse' ? 'panelAirPulse' :
     tabId === 'home_shield' ? 'panelHomeShield' :
     tabId === 'impact_lab' ? 'panelImpactLab' : 'panelCommunity'
@@ -698,6 +813,11 @@ function updateAssistantContext() {
   chipsContainer.innerHTML = '';
 
   const chipOptions = {
+    home: [
+      'How does VayuShield AI protect my family from smog?',
+      'How do I check live AQI and health safety for my city?',
+      'What are the 4 workspaces in VayuShield AI?'
+    ],
     air_pulse: [
       'Is it safe for children to play outside right now?',
       'Which mask standard (N95 vs FFP2) is recommended today?',
@@ -720,7 +840,7 @@ function updateAssistantContext() {
     ]
   };
 
-  const currentChips = chipOptions[state.activeTab] || chipOptions.air_pulse;
+  const currentChips = chipOptions[state.activeTab] || chipOptions.home;
   currentChips.forEach(text => {
     const chip = document.createElement('button');
     chip.className = 'chip-btn';
@@ -744,6 +864,7 @@ async function loadAirQuality(city) {
     state.airQuality = data;
 
     renderAirPulse(data);
+    renderHomeQuickCheck(data);
 
     // Fetch Forecast
     const fRes = await apiFetch(`/api/air-quality/forecast?latitude=${data.latitude}&longitude=${data.longitude}`);
@@ -759,6 +880,7 @@ async function loadAirQuality(city) {
   } catch (err) {
     console.error('Air quality load error:', err);
     state.airQuality = null;
+    renderHomeQuickCheck(null);
     document.getElementById('stationName').innerText = 'Sensor data temporarily unavailable';
     document.getElementById('sourceProvider').innerText = 'Data not loaded';
     document.getElementById('observedTime').innerText = 'No observation loaded';

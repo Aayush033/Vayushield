@@ -11,7 +11,7 @@
 </head>
 <body>
   <!-- Accessibility Skip Navigation -->
-  <a href="#panelAirPulse" class="skip-link">Skip to main content</a>
+  <a href="#panelHome" class="skip-link">Skip to main content</a>
   <div id="srAnnouncement" class="sr-only" role="status" aria-live="polite"></div>
 
   <!-- Application Shell -->
@@ -87,9 +87,17 @@
       </div>
     </header>
 
-    <!-- Primary Four Tabs Navigation -->
+    <!-- Primary Navigation Tabs -->
     <nav class="primary-tabs" role="tablist" aria-label="Main Navigation Tabs">
-      <button class="tab-button active" role="tab" aria-selected="true" data-tab="air_pulse" id="tabAirPulse">
+      <button class="tab-button active" role="tab" aria-selected="true" data-tab="home" id="tabHome">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="9 22 9 12 15 12 15 22" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span data-i18n="tabHome">HOME</span>
+      </button>
+
+      <button class="tab-button" role="tab" aria-selected="false" data-tab="air_pulse" id="tabAirPulse">
         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
@@ -122,9 +130,281 @@
     <main class="main-content">
 
       <!-- ========================================== -->
+      <!-- TAB 0: HOME PORTAL                         -->
+      <!-- ========================================== -->
+      <section id="panelHome" class="tab-panel active" role="tabpanel" aria-labelledby="tabHome">
+        
+        <!-- Hero Section -->
+        <div class="home-hero-card">
+          <div class="home-hero-badge">
+            <span class="pulse-indicator"></span>
+            <span data-i18n="homeBadge">AI-Powered Clean Air Intelligence Platform</span>
+          </div>
+          <h2 class="home-hero-title" data-i18n="homeHeroTitle">Breathe Safer. Protect Your Home. Empower Your Community.</h2>
+          <p class="home-hero-subtitle" data-i18n="homeHeroSubtitle">
+            VayuShield AI transforms raw Indian CPCB ground telemetry into personalized indoor protection, scientific habit swaps, and community clean-air action.
+          </p>
+
+          <div class="home-hero-actions">
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('homeQuickChecker').scrollIntoView({behavior: 'smooth'})">
+              <span>🔍</span>
+              <span data-i18n="homeCheckAqiBtn">Check Live AQI</span>
+            </button>
+            <button type="button" class="btn btn-outline" onclick="switchTab('air_pulse')">
+              <span>📡</span>
+              <span data-i18n="homeExploreAirPulseBtn">Air Pulse Telemetry</span>
+            </button>
+            <button type="button" class="btn btn-outline" onclick="switchTab('home_shield')">
+              <span>🛡️</span>
+              <span data-i18n="homeSetupShieldBtn">Home Shield Setup</span>
+            </button>
+            <button type="button" class="btn btn-assistant" onclick="toggleAssistant(true)">
+              <span>✨</span>
+              <span data-i18n="homeAskAiBtn">Ask AI Assistant</span>
+            </button>
+            <div class="home-hero-audio-group">
+              <button type="button" class="btn btn-audio-speak" id="homeHeroSpeakBtn" onclick="speakHomeHeroOverview(this)" title="Listen to audio overview of this platform">
+                🔊 <span class="audio-btn-label" data-i18n="listenAudio">Listen to Platform Guide</span>
+              </button>
+              <button type="button" class="btn btn-audio-stop" onclick="SpeechManager.stop()" title="Stop audio">
+                ⏹️ <span data-i18n="stopAudio">Stop</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1-Click Interactive Live AQI Quick Checker -->
+        <div id="homeQuickChecker" class="card home-quick-checker">
+          <div class="quick-checker-header">
+            <div>
+              <span class="card-label">INSTANT AQI CHECKER</span>
+              <h3 class="quick-checker-title" data-i18n="quickCheckerTitle">Check Live Air Quality In 1-Click</h3>
+              <p class="quick-checker-desc" data-i18n="quickCheckerDesc">Click any city or choose from the dropdown to instantly view official CPCB ground metrics and health safety guidance.</p>
+            </div>
+            <div class="quick-checker-audio">
+              <button type="button" class="btn-audio-speak" id="homeAqiSpeakBtn" onclick="speakHomeAqiStatus(this)">
+                🔊 <span class="audio-btn-label" data-i18n="listenAudio">Listen to City Safety Advice</span>
+              </button>
+              <button type="button" class="btn-audio-stop" onclick="SpeechManager.stop()">⏹️ <span data-i18n="stopAudio">Stop</span></button>
+            </div>
+          </div>
+
+          <!-- Quick City Pills -->
+          <div class="quick-city-pills" id="homeCityPills">
+            <button type="button" class="city-pill active" data-city="Delhi">Delhi (NCR)</button>
+            <button type="button" class="city-pill" data-city="Gurugram">Gurugram</button>
+            <button type="button" class="city-pill" data-city="Noida">Noida</button>
+            <button type="button" class="city-pill" data-city="Chandigarh">Chandigarh</button>
+            <button type="button" class="city-pill" data-city="Ludhiana">Ludhiana</button>
+            <button type="button" class="city-pill" data-city="Patna">Patna</button>
+            <button type="button" class="city-pill" data-city="Lucknow">Lucknow</button>
+            <button type="button" class="city-pill" data-city="Mumbai">Mumbai</button>
+            <button type="button" class="city-pill" data-city="Kolkata">Kolkata</button>
+            <button type="button" class="city-pill" data-city="Bengaluru">Bengaluru</button>
+            <button type="button" class="city-pill" data-city="Jaipur">Jaipur</button>
+          </div>
+
+          <!-- Live AQI Showcase Box -->
+          <div class="home-aqi-showcase" id="homeAqiShowcase">
+            <div class="home-aqi-metric-block">
+              <div class="home-aqi-city-label" id="homeAqiCityLabel">Delhi (NCR)</div>
+              <div class="home-aqi-big-val">
+                <span id="homeAqiVal" class="aqi-number">--</span>
+                <span id="homeAqiCatBadge" class="category-pill">Loading...</span>
+              </div>
+              <div class="home-aqi-submetrics">
+                <span>Dominant: <strong id="homeDominantPollutant">--</strong></span>
+                <span class="meta-dot">·</span>
+                <span>Source: <strong id="homeAqiSource">CPCB / Open-Meteo</strong></span>
+              </div>
+            </div>
+
+            <div class="home-aqi-guidance-block">
+              <h4 class="guidance-title">Immediate Health &amp; Protective Recommendation:</h4>
+              <p id="homeAqiHealthText" class="guidance-text">Fetching current air quality observations and health guidelines...</p>
+              <div class="home-aqi-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('air_pulse')">
+                  View Full Air Pulse Telemetry →
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('home_shield')">
+                  Configure Room Purifiers →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Core Workspaces Section -->
+        <div class="home-workspaces-section">
+          <div class="section-title-wrap">
+            <span class="card-label">COMPREHENSIVE AIR DEFENSE SYSTEM</span>
+            <h3 class="section-title">What VayuShield AI Helps Each User With</h3>
+            <p class="section-desc">Explore our 4 dedicated workspaces designed for families, workers, and housing societies.</p>
+          </div>
+
+          <div class="home-workspaces-grid">
+            <!-- Workspace 1: Air Pulse -->
+            <div class="home-workspace-card" onclick="switchTab('air_pulse')">
+              <div class="card-icon-wrap icon-cyan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="workspace-number">WORKSPACE 01</div>
+              <h4 class="workspace-name">Air Pulse — Real-Time Smog Telemetry</h4>
+              <p class="workspace-desc">
+                Official CPCB ground monitoring and atmospheric model indicators across 17 Indian cities. Track PM2.5, PM10, diurnal inversion spikes, and 24-hour hourly trends.
+              </p>
+              <ul class="workspace-features">
+                <li>✓ Live NAQI calculation compliant with Indian MoEFCC standards</li>
+                <li>✓ Temperature inversion detection for morning &amp; night smog traps</li>
+                <li>✓ 24-hour forward trend graph with hourly risk bands</li>
+              </ul>
+              <button type="button" class="btn btn-workspace">
+                <span>Explore Air Pulse</span>
+                <span>→</span>
+              </button>
+            </div>
+
+            <!-- Workspace 2: Home Shield -->
+            <div class="home-workspace-card" onclick="switchTab('home_shield')">
+              <div class="card-icon-wrap icon-teal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="workspace-number">WORKSPACE 02</div>
+              <h4 class="workspace-name">Home Shield — Smart Indoor Protection</h4>
+              <p class="workspace-desc">
+                Personalized indoor defense for vulnerable family members. Calculate required purifier Clean Air Delivery Rate (CADR) and know exact safe ventilation hours.
+              </p>
+              <ul class="workspace-features">
+                <li>✓ Room volume &amp; CADR sizing calculator (ACH target: 4.5 cycles/hr)</li>
+                <li>✓ Diurnal adaptive ventilation schedule (safe window hours)</li>
+                <li>✓ Science-grounded 24-hour AirShield routine synthesized by Gemini AI</li>
+              </ul>
+              <button type="button" class="btn btn-workspace">
+                <span>Configure Home Shield</span>
+                <span>→</span>
+              </button>
+            </div>
+
+            <!-- Workspace 3: Impact Lab -->
+            <div class="home-workspace-card" onclick="switchTab('impact_lab')">
+              <div class="card-icon-wrap icon-emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 2v7.31L4.69 18a2 2 0 0 0 1.71 3h11.2a2 2 0 0 0 1.71-3L14 9.31V2M8.5 2h7M14 9.3h-4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="workspace-number">WORKSPACE 03</div>
+              <h4 class="workspace-name">Impact Lab — Scientific Footprint Simulator</h4>
+              <p class="workspace-desc">
+                Evaluate practical lifestyle swaps that directly reduce urban smog and household emission exposure, with verified cost savings and payback calculations.
+              </p>
+              <ul class="workspace-features">
+                <li>✓ Deterministic emission factors (ICMR, CPCB, MoPNG verified)</li>
+                <li>✓ Kg PM2.5 reduction, kg CO2e avoided, and ₹ monthly money saved</li>
+                <li>✓ Gemini-powered practical adoption roadmap &amp; trade-off analysis</li>
+              </ul>
+              <button type="button" class="btn btn-workspace">
+                <span>Launch Impact Lab</span>
+                <span>→</span>
+              </button>
+            </div>
+
+            <!-- Workspace 4: Community Action -->
+            <div class="home-workspace-card" onclick="switchTab('community')">
+              <div class="card-icon-wrap icon-purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="workspace-number">WORKSPACE 04</div>
+              <h4 class="workspace-name">Community Action — Neighbourhood Ledger</h4>
+              <p class="workspace-desc">
+                Organize your housing society or Resident Welfare Association (RWA). Track anti-burning patrols, stop school vehicle idling, and generate broadcast notices in seconds.
+              </p>
+              <ul class="workspace-features">
+                <li>✓ RWA clean-air action task tracker &amp; accountability board</li>
+                <li>✓ Collective community ledger tracking cumulative PM2.5 prevented</li>
+                <li>✓ 1-Click WhatsApp &amp; Notice Board broadcast brief generator</li>
+              </ul>
+              <button type="button" class="btn btn-workspace">
+                <span>Join Community Action</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Personas Grid -->
+        <div class="home-personas-section">
+          <div class="section-title-wrap">
+            <span class="card-label">ACCESSIBLE TO EVERY CITIZEN</span>
+            <h3 class="section-title">Built For Every Need &amp; Background</h3>
+            <p class="section-desc">Whether you have vulnerable children at home, commute in dense traffic, or prefer listening instead of reading.</p>
+          </div>
+
+          <div class="home-personas-grid">
+            <div class="home-persona-card">
+              <div class="persona-icon">👨‍👩‍👧‍👦</div>
+              <h4 class="persona-title">Families &amp; Vulnerable Groups</h4>
+              <p class="persona-desc">Children, pregnant women, and elderly family members with asthma or COPD get specialized CADR air purifier recommendations, safe play hours, and N95 masking guidelines.</p>
+            </div>
+
+            <div class="home-persona-card">
+              <div class="persona-icon">🚗</div>
+              <h4 class="persona-title">Daily Commuters &amp; Outdoor Workers</h4>
+              <p class="persona-desc">Get real-time exposure forecasts, route recommendations, and learn how switching from a solo petrol car to the metro cuts tailpipe toxic particles and saves fuel costs.</p>
+            </div>
+
+            <div class="home-persona-card">
+              <div class="persona-icon">🏢</div>
+              <h4 class="persona-title">RWAs &amp; Society Presidents</h4>
+              <p class="persona-desc">Empower your residential society with anti-biomass burning enforcement, leaf composting alternatives, generator restrictions, and ready-to-share WhatsApp advisories.</p>
+            </div>
+
+            <div class="home-persona-card highlight-audio-persona">
+              <div class="persona-icon">🔊</div>
+              <h4 class="persona-title">Audio &amp; Multilingual Accessibility</h4>
+              <p class="persona-desc">Specially designed for low-literacy citizens or elderly individuals. Every recommendation, chat reply, and city safety advice can be listened to in Hindi, Punjabi, or English with 1-click stop buttons.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trust & Architecture Metrics Strip -->
+        <div class="home-trust-strip">
+          <div class="trust-item">
+            <div class="trust-val">CPCB NAQI</div>
+            <div class="trust-label">Official Indian Standard</div>
+          </div>
+          <div class="trust-divider"></div>
+          <div class="trust-item">
+            <div class="trust-val">17 Cities</div>
+            <div class="trust-label">Indian Metros &amp; Capitals</div>
+          </div>
+          <div class="trust-divider"></div>
+          <div class="trust-item">
+            <div class="trust-val">Dual Gemini AI</div>
+            <div class="trust-label">Primary 2.5 + Resilient Fallback</div>
+          </div>
+          <div class="trust-divider"></div>
+          <div class="trust-item">
+            <div class="trust-val">Native Audio TTS</div>
+            <div class="trust-label">Hindi, Punjabi &amp; English Speech</div>
+          </div>
+          <div class="trust-divider"></div>
+          <div class="trust-item">
+            <div class="trust-val">Privacy-First</div>
+            <div class="trust-label">Zero-Tracker Session Storage</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
       <!-- TAB 1: AIR PULSE                          -->
       <!-- ========================================== -->
-      <section id="panelAirPulse" class="tab-panel active" role="tabpanel" aria-labelledby="tabAirPulse">
+      <section id="panelAirPulse" class="tab-panel" role="tabpanel" aria-labelledby="tabAirPulse">
         
         <!-- Live Status Bar -->
         <div class="panel-subbar">
