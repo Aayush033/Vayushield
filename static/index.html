@@ -71,7 +71,7 @@
         </div>
 
         <!-- App Guide / How it Works Button -->
-        <button id="openWelcomeTourBtn" class="btn btn-outline btn-tour" aria-label="Open App Guide & Tutorial">
+        <button id="openWelcomeTourBtn" class="btn btn-outline btn-tour" onclick="openWelcomeModal()" aria-label="Open App Guide & Tutorial">
           <span class="tour-icon">📖</span>
           <span data-i18n="appTourBtn">App Guide</span>
         </button>
@@ -1086,6 +1086,8 @@
           </div>
         </form>
       </div>
+    </div>
+
     <!-- Welcome & How It Works Guide Modal -->
     <div id="welcomeTourModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle">
       <div class="modal-card modal-card-lg">
@@ -1097,7 +1099,7 @@
               <p class="modal-caption" data-i18n="welcomeSubtitle">Winter Smog &amp; Air-Pollution Intelligence Platform</p>
             </div>
           </div>
-          <button id="closeWelcomeModalBtn" class="btn-close" aria-label="Close dialog">&times;</button>
+          <button id="closeWelcomeModalBtn" class="btn-close" onclick="closeWelcomeModal()" aria-label="Close dialog">&times;</button>
         </div>
 
         <div class="welcome-body">
@@ -1153,7 +1155,7 @@
             <label for="welcomeUserNameInput" class="welcome-label" data-i18n="quickSetupTitle">Set Up Your Profile (Optional):</label>
             <div class="welcome-input-row">
               <input type="text" id="welcomeUserNameInput" placeholder="Enter your Name or Housing Society" class="welcome-input">
-              <button type="button" id="welcomeStartBtn" class="btn btn-primary" data-i18n="startExploringBtn">Start Exploring 🚀</button>
+              <button type="button" id="welcomeStartBtn" class="btn btn-primary" onclick="closeWelcomeModal()" data-i18n="startExploringBtn">Start Exploring 🚀</button>
             </div>
           </div>
         </div>

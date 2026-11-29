@@ -87,8 +87,13 @@ function renderSimpleMarkdown(md) {
   // 1. Pre-process text: normalize linebreaks
   let text = String(md).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
 
-  // Convert inline bullet separators like "text. * Next Point:" to newlines
+  // Convert inline bullet separators to newlines (multi-pass for robustness)
+  // Pass 1: after sentence-ending punctuation
   text = text.replace(/([.?!;:])\s*\*\s+([A-Z\u0900-\u097F\u0A00-\u0A7F])/g, '$1\n* $2');
+  // Pass 2: any remaining inline "word * Word" pattern (but not at line start)
+  text = text.replace(/([^\n])\s+\*\s+([A-Z\u0900-\u097F\u0A00-\u0A7F])/g, '$1\n* $2');
+  // Normalize 3+ consecutive blank lines to 2
+  text = text.replace(/\n{3,}/g, '\n\n');
 
   // 2. Escape raw HTML tags for XSS protection
   const safe = escapeHtml(text);
